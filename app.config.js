@@ -12,6 +12,9 @@ module.exports = ({ config }) => {
     ...config,
     owner: "arianit20",
     extra: { ...config.extra, eas: { projectId: PROJEKTI_EAS } },
+    ...(process.env.STUDIO_APK
+      ? { plugins: [...(config.plugins ?? []), "./pluginat/pjesetEExpos"] }
+      : null),
     // Njoftimet push në Android (Firebase). Skedari shkarkohet nga Firebase Console dhe vendoset në
     // rrënjë të projektit; pa të APK-ja ndërtohet njësoj, por pa njoftime push.
     ...(process.env.STUDIO_APK && existsSync(join(__dirname, "google-services.json"))
