@@ -211,9 +211,11 @@ export default function EkraniCilesimeve() {
         }
         onPress={() => void ndryshoNjoftimet()}
       >
-        <Text style={styles.shenim}>
-          {t("cilesimetKlient.njoftimetTeksti")}
-        </Text>
+        {njoftimet && njoftimet !== "lejuar" ? (
+          <Text style={styles.shenim}>
+            {t("cilesimetKlient.njoftimetTeksti")}
+          </Text>
+        ) : null}
       </Karta>
 
       <Karta
