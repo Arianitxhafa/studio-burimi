@@ -1,8 +1,11 @@
-import { SymbolView, type AndroidSymbol, type SFSymbol } from "expo-symbols";
-import { Platform, View, type ColorValue, type StyleProp, type ViewStyle } from "react-native";
+import { useFonts } from "expo-font";
+import { SymbolView, type SFSymbol } from "expo-symbols";
+import shkronjatEIkonave from "expo-symbols/androidWeights/regular";
+import { Platform, Text, View, type ColorValue, type StyleProp, type ViewStyle } from "react-native";
 import Svg, { Path } from "react-native-svg";
+import { kodetEIkonave } from "./kodetEIkonave";
 
-export type EmriIkones = { ios: SFSymbol; android: AndroidSymbol };
+export type EmriIkones = { ios: SFSymbol; android: keyof typeof kodetEIkonave };
 
 type Props = {
   emri: EmriIkones;
@@ -25,6 +28,9 @@ export default function Ikona({ emri, madhesia = 20, ngjyra, style }: Props) {
       </View>
     );
   }
+  if (Platform.OS === "android") {
+    return <IkonaAndroid kodi={kodetEIkonave[emri.android]} madhesia={madhesia} ngjyra={ngjyra} style={style} />;
+  }
   return (
     <SymbolView
       name={{ ios: emri.ios, android: emri.android, web: emri.android }}
@@ -32,6 +38,40 @@ export default function Ikona({ emri, madhesia = 20, ngjyra, style }: Props) {
       tintColor={ngjyra}
       style={style}
     />
+  );
+}
+
+// SymbolView e rrit shkronjën bashkë me "madhësinë e shkronjave" të telefonit, por jo kutinë e saj,
+// prandaj ikonat priteshin djathtas. Këtu ikona e mban madhësinë e vet.
+function IkonaAndroid({
+  kodi,
+  madhesia,
+  ngjyra,
+  style,
+}: {
+  kodi: number;
+  madhesia: number;
+  ngjyra: ColorValue;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const [gati] = useFonts({ [shkronjatEIkonave.name]: shkronjatEIkonave.font });
+  return (
+    <View collapsable={false} style={[{ width: madhesia, height: madhesia }, style]}>
+      {gati ? (
+        <Text
+          aria-hidden
+          allowFontScaling={false}
+          style={{
+            fontFamily: shkronjatEIkonave.name,
+            color: ngjyra,
+            fontSize: madhesia,
+            lineHeight: madhesia,
+          }}
+        >
+          {String.fromCharCode(kodi)}
+        </Text>
+      ) : null}
+    </View>
   );
 }
 
