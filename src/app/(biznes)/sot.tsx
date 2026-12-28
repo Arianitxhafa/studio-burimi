@@ -475,7 +475,9 @@ function Statistika({
     >
       <View style={[styles.statistikaPika, { backgroundColor: ngjyra }]} />
       <Text style={styles.statistikaVlera}>{vlera}</Text>
-      <Text style={styles.statistikaEtiketa}>{etiketa}</Text>
+      <Text style={styles.statistikaEtiketa} numberOfLines={etiketa.includes(" ") ? 2 : 1} adjustsFontSizeToFit>
+        {etiketa}
+      </Text>
     </Pressable>
   );
 }
