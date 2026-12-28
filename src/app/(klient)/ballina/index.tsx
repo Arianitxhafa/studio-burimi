@@ -349,7 +349,7 @@ function VeprimINeKarte({
       ]}
     >
       <Ikona emri={ikona} madhesia={15} ngjyra={ngjyrat.mbiAri} />
-      <Text style={styles.veprimiTeksti} numberOfLines={1}>
+      <Text style={styles.veprimiTeksti} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
         {teksti}
       </Text>
     </Pressable>
@@ -474,6 +474,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       alignItems: "center",
       justifyContent: "center",
       gap: 6,
+      paddingHorizontal: 10,
       height: 42,
       borderRadius: 14,
       borderCurve: "continuous",
@@ -481,6 +482,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       borderColor: "rgba(127,127,127,0.35)",
     },
     veprimiTeksti: {
+      flexShrink: 1,
       ...shkronjat.etiketeBold,
       color: ngjyrat.mbiAri,
       fontSize: 14,

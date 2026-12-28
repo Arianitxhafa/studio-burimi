@@ -606,7 +606,10 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     koha: {
       flexDirection: "row",
       alignItems: "center",
-      gap: hapesira.lg,
+      // Me shkronja të mëdha çmimi kalon në rresht të ri, që të mos dalë nga shiriti.
+      flexWrap: "wrap",
+      columnGap: hapesira.lg,
+      rowGap: 4,
       backgroundColor: ngjyrat.siperfaqja2,
       borderRadius: rrezja.md,
       paddingHorizontal: hapesira.md,
