@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Keyboard, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useStilet, useTema } from "../context/TemaContext";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
@@ -22,6 +22,29 @@ type Props = {
   onKthehu?: () => void;
 };
 
+// Sa vend (dp) i duhet formës mes kokës dhe tastierës, që një fushë të shihet e plotë.
+const VENDI_I_FORMES = 150;
+const TITULLI_NEN_SHIGJETE = 44;
+
+// Në telefona Android të shkurtër koka dhe tastiera e mbushin ekranin dhe fusha s'shihet fare: vetëm
+// atëherë koka tkurret derisa të mbyllet tastiera. Në telefonat e tjerë koka s'lëviz kurrë.
+function useKokaETkurrur() {
+  const lartesia = useRef(0);
+  const [eTkurrur, setETkurrur] = useState(false);
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    const hapja = Keyboard.addListener("keyboardDidShow", (e) => {
+      if (e.endCoordinates.screenY - lartesia.current < VENDI_I_FORMES) setETkurrur(true);
+    });
+    const mbyllja = Keyboard.addListener("keyboardDidHide", () => setETkurrur(false));
+    return () => {
+      hapja.remove();
+      mbyllja.remove();
+    };
+  }, []);
+  return { eTkurrur, ruajLartesine: (l: number) => { if (!eTkurrur) lartesia.current = l; } };
+}
+
 // Pamja e përbashkët e ekraneve të hyrjes dhe regjistrimit.
 export default function KornizaAuth({
   titulli,
@@ -34,6 +57,7 @@ export default function KornizaAuth({
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
   useKthimiNeAndroid(onKthehu);
+  const { eTkurrur, ruajLartesine } = useKokaETkurrur();
 
   return (
     // Logoja, titulli dhe teksti janë fiks sipër, jashtë lëvizjes: kur hapet tastiera (edhe te forma e
@@ -41,7 +65,7 @@ export default function KornizaAuth({
     <View style={styles.container}>
       <OraMbiFoto />
       {/* Një punim i Studios sipër, që zbehet te sfondi. */}
-      <View style={styles.foto} pointerEvents="none">
+      <View style={[styles.foto, eTkurrur && styles.fotoETkurrur]} pointerEvents="none">
         <Image
           source={FOTO_E_LOKALIT}
           style={StyleSheet.absoluteFill}
@@ -53,12 +77,19 @@ export default function KornizaAuth({
           style={StyleSheet.absoluteFill}
         />
       </View>
-      <View style={[styles.koka, { paddingTop: insets.top + hapesira.xxl }]}>
-        <View style={styles.marka}>
-          <Marka />
-        </View>
-        <Text style={styles.titulli}>{titulli}</Text>
-        <Text style={styles.nentitulli}>{nentitulli}</Text>
+      <View
+        style={[styles.koka, { paddingTop: insets.top + (eTkurrur ? TITULLI_NEN_SHIGJETE : hapesira.xxl) }]}
+        onLayout={(e) => ruajLartesine(e.nativeEvent.layout.height)}
+      >
+        {eTkurrur ? null : (
+          <View style={styles.marka}>
+            <Marka />
+          </View>
+        )}
+        <Text style={[styles.titulli, eTkurrur && styles.titulliITkurrur]} numberOfLines={eTkurrur ? 1 : undefined}>
+          {titulli}
+        </Text>
+        {eTkurrur ? null : <Text style={styles.nentitulli}>{nentitulli}</Text>}
       </View>
 
       <ZonaMeTastiere vetemAndroid>
@@ -135,6 +166,9 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       right: 0,
       height: 340,
     },
+    fotoETkurrur: {
+      height: 150,
+    },
     marka: {
       flexDirection: "row",
       alignItems: "center",
@@ -162,6 +196,10 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       color: ngjyrat.teksti,
       fontSize: 32,
       letterSpacing: -0.6,
+    },
+    titulliITkurrur: {
+      fontSize: 22,
+      marginBottom: hapesira.md,
     },
     nentitulli: {
       color: ngjyrat.tekstiDyte,
