@@ -1,7 +1,7 @@
 import { Link, router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet, Text, type TextInputInstance } from "react-native";
 import Butoni from "../components/Butoni";
 import ButoniGoogle from "../components/ButoniGoogle";
 import FushaTekstit from "../components/FushaTekstit";
@@ -20,6 +20,7 @@ export default function Hyrja() {
   const styles = useStilet(krijoStilet);
   // "staf": berberi, nga "Punon te Studio Burimi?".
   const siStaf = useLocalSearchParams<{ roli?: string }>().roli === "staf";
+  const fushaFjalekalimi = useRef<TextInputInstance>(null);
   const [email, setEmail] = useState("");
   const [fjalekalimi, setFjalekalimi] = useState("");
   const [provuar, setProvuar] = useState(false);
@@ -84,12 +85,13 @@ export default function Hyrja() {
         autoCapitalize="none"
         autoComplete="email"
         textContentType="emailAddress"
-        returnKeyType="next"
+        tjetra={fushaFjalekalimi}
         gabimi={provuar ? gabimet.email : null}
       />
       <FushaTekstit
         etiketa={t("auth.fjalekalimi")}
         ikona={ikonat.dryni}
+        refi={fushaFjalekalimi}
         value={fjalekalimi}
         onChangeText={setFjalekalimi}
         placeholder="••••••••"

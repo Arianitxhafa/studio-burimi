@@ -1,8 +1,8 @@
 import * as Linking from "expo-linking";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet, Text, type TextInputInstance } from "react-native";
 import Butoni from "../components/Butoni";
 import FushaTekstit from "../components/FushaTekstit";
 import { ikonat } from "../components/Ikona";
@@ -33,6 +33,7 @@ export default function FjalekalimiIRi() {
   const { sesioni } = useAuth();
   const [fjalekalimi, setFjalekalimi] = useState("");
   const [perseritja, setPerseritja] = useState("");
+  const fushaPerseritja = useRef<TextInputInstance>(null);
   const [provuar, setProvuar] = useState(false);
   const [ngarkohet, setNgarkohet] = useState(false);
   const [gabimi, setGabimi] = useState<string | null>(null);
@@ -91,6 +92,7 @@ export default function FjalekalimiIRi() {
         etiketa={t("auth.fjalekalimi")}
         ikona={ikonat.dryni}
         value={fjalekalimi}
+        tjetra={fushaPerseritja}
         onChangeText={setFjalekalimi}
         placeholder="••••••••"
         fjalekalim
@@ -102,6 +104,7 @@ export default function FjalekalimiIRi() {
       <FushaTekstit
         etiketa={t("auth.perserit")}
         ikona={ikonat.dryni}
+        refi={fushaPerseritja}
         value={perseritja}
         onChangeText={setPerseritja}
         placeholder="••••••••"

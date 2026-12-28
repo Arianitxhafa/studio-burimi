@@ -1,7 +1,7 @@
 import { router } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, StyleSheet, Text } from "react-native";
+import { ScrollView, StyleSheet, Text, type TextInputInstance } from "react-native";
 import Butoni from "../components/Butoni";
 import FushaTekstit from "../components/FushaTekstit";
 import { ikonat } from "../components/Ikona";
@@ -22,6 +22,7 @@ export default function NdryshoFjalekalimin() {
   const styles = useStilet(krijoStilet);
   const [fjalekalimi, setFjalekalimi] = useState("");
   const [perseritja, setPerseritja] = useState("");
+  const fushaPerseritja = useRef<TextInputInstance>(null);
   const [provuar, setProvuar] = useState(false);
   const [ngarkohet, setNgarkohet] = useState(false);
   const [gabimi, setGabimi] = useState<string | null>(null);
@@ -59,6 +60,7 @@ export default function NdryshoFjalekalimin() {
           etiketa={t("rivendosja.fjalekalimiIRi")}
           ikona={ikonat.dryni}
           value={fjalekalimi}
+          tjetra={fushaPerseritja}
           onChangeText={setFjalekalimi}
           placeholder="••••••••"
           fjalekalim
@@ -70,6 +72,7 @@ export default function NdryshoFjalekalimin() {
         <FushaTekstit
           etiketa={t("rivendosja.konfirmo")}
           ikona={ikonat.dryni}
+          refi={fushaPerseritja}
           value={perseritja}
           onChangeText={setPerseritja}
           placeholder="••••••••"

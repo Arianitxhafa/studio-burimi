@@ -1,7 +1,7 @@
 import { Link, router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet, Text, type TextInputInstance } from "react-native";
 import Butoni from "../components/Butoni";
 import ButoniGoogle from "../components/ButoniGoogle";
 import FushaTekstit from "../components/FushaTekstit";
@@ -26,6 +26,9 @@ export default function Regjistrimi() {
   const styles = useStilet(krijoStilet);
   // "staf": berberi, nga "Punon te Studio Burimi?".
   const siStaf = useLocalSearchParams<{ roli?: string }>().roli === "staf";
+  const fushaEmail = useRef<TextInputInstance>(null);
+  const fushaFjalekalimi = useRef<TextInputInstance>(null);
+  const fushaPerseritja = useRef<TextInputInstance>(null);
   const [emri, setEmri] = useState("");
   const [email, setEmail] = useState("");
   const [fjalekalimi, setFjalekalimi] = useState("");
@@ -109,12 +112,13 @@ export default function Regjistrimi() {
         autoCapitalize="words"
         autoComplete="name"
         textContentType="name"
-        returnKeyType="next"
+        tjetra={fushaEmail}
         gabimi={provuar ? gabimet.emri : null}
       />
       <FushaTekstit
         etiketa={t("auth.email")}
         ikona={ikonat.email}
+        refi={fushaEmail}
         value={email}
         onChangeText={setEmail}
         placeholder={t("pergjithshme.emailShembull")}
@@ -122,13 +126,14 @@ export default function Regjistrimi() {
         autoCapitalize="none"
         autoComplete="email"
         textContentType="emailAddress"
-        returnKeyType="next"
+        tjetra={fushaFjalekalimi}
         gabimi={provuar ? gabimet.email : null}
       />
       <Text style={styles.shenimi}>{t("rivendosja.emailShenim")}</Text>
       <FushaTekstit
         etiketa={t("auth.fjalekalimi")}
         ikona={ikonat.dryni}
+        refi={fushaFjalekalimi}
         value={fjalekalimi}
         onChangeText={setFjalekalimi}
         placeholder="••••••••"
@@ -136,12 +141,13 @@ export default function Regjistrimi() {
         autoCapitalize="none"
         autoComplete="new-password"
         textContentType="newPassword"
-        returnKeyType="next"
+        tjetra={fushaPerseritja}
         gabimi={provuar ? gabimet.fjalekalimi : null}
       />
       <FushaTekstit
         etiketa={t("auth.perserit")}
         ikona={ikonat.dryni}
+        refi={fushaPerseritja}
         value={perseritja}
         onChangeText={setPerseritja}
         placeholder="••••••••"

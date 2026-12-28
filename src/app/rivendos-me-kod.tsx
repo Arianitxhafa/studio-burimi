@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import type { TextInputInstance } from "react-native";
 import { useTranslation } from "react-i18next";
 import { kerkoKodin, rivendosMeKod } from "../api/rivendosja";
 import Butoni from "../components/Butoni";
@@ -23,6 +24,8 @@ export default function RivendosMeKod() {
   const [kodi, setKodi] = useState("");
   const [fjalekalimi, setFjalekalimi] = useState("");
   const [konfirmimi, setKonfirmimi] = useState("");
+  const fushaFjalekalimi = useRef<TextInputInstance>(null);
+  const fushaKonfirmimi = useRef<TextInputInstance>(null);
   const [provuar, setProvuar] = useState(false);
   const [ngarkohet, setNgarkohet] = useState(false);
   const [gabimi, setGabimi] = useState<string | null>(null);
@@ -142,6 +145,7 @@ export default function RivendosMeKod() {
         etiketa={t("rivendosja.kodi")}
         ikona={ikonat.email}
         value={kodi}
+        tjetra={fushaFjalekalimi}
         onChangeText={(v) => setKodi(v.replace(/\D/g, "").slice(0, 6))}
         placeholder="123456"
         keyboardType="number-pad"
@@ -152,7 +156,9 @@ export default function RivendosMeKod() {
       <FushaTekstit
         etiketa={t("rivendosja.fjalekalimiIRi")}
         ikona={ikonat.dryni}
+        refi={fushaFjalekalimi}
         value={fjalekalimi}
+        tjetra={fushaKonfirmimi}
         onChangeText={setFjalekalimi}
         placeholder="••••••••"
         fjalekalim
@@ -164,6 +170,7 @@ export default function RivendosMeKod() {
       <FushaTekstit
         etiketa={t("rivendosja.konfirmo")}
         ikona={ikonat.dryni}
+        refi={fushaKonfirmimi}
         value={konfirmimi}
         onChangeText={setKonfirmimi}
         placeholder="••••••••"

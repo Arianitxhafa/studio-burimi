@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, type Ref, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance, type TextInputProps } from "react-native";
 import { useStilet, useTema } from "../context/TemaContext";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import Ikona, { ikonat, type EmriIkones } from "./Ikona";
@@ -11,6 +11,9 @@ type Props = Omit<TextInputProps, "style" | "secureTextEntry"> & {
   gabimi?: string | null;
   fjalekalim?: boolean;
   shumeRreshta?: boolean;
+  refi?: Ref<TextInputInstance>;
+  // Fusha ku kalon butoni "tjetra" i tastierës; tastiera mbetet e hapur.
+  tjetra?: RefObject<TextInputInstance | null>;
 };
 
 export default function FushaTekstit({
@@ -19,6 +22,8 @@ export default function FushaTekstit({
   gabimi,
   fjalekalim = false,
   shumeRreshta = false,
+  refi,
+  tjetra,
   ...props
 }: Props) {
   const { t } = useTranslation();
@@ -40,7 +45,15 @@ export default function FushaTekstit({
       >
         {ikona && <Ikona emri={ikona} madhesia={18} ngjyra={fokus ? ngjyrat.ari : ngjyrat.tekstiZbehte} />}
         <TextInput
+          {...(tjetra
+            ? {
+                returnKeyType: "next" as const,
+                submitBehavior: "submit" as const,
+                onSubmitEditing: () => tjetra.current?.focus(),
+              }
+            : null)}
           {...props}
+          ref={refi}
           accessibilityLabel={etiketa}
           placeholderTextColor={ngjyrat.tekstiZbehte}
           secureTextEntry={fjalekalim && fshehur}
