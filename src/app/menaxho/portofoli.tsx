@@ -4,9 +4,7 @@ import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   FlatList,
-  KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -32,6 +30,7 @@ import { zgjidhFoton, type BurimiIFotos, type Fotoja } from "../../lib/fotot";
 import { prekja } from "../../lib/prekja";
 import type { FotoEPortofolit } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
+import ZonaMeTastiere from "../../components/ZonaMeTastiere";
 
 const KOLONAT = 3;
 
@@ -173,7 +172,7 @@ export default function Portofoli() {
 
       {/* Parapamja para publikimit, me përshkrimin. */}
       <Modal visible={eRe !== null} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setERe(null)}>
-        <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <ZonaMeTastiere style={styles.container} neModal>
           <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={styles.parapamja} keyboardShouldPersistTaps="handled">
             {eRe ? <Image source={{ uri: eRe.uri }} style={styles.fotoEMadhe} contentFit="cover" /> : null}
             <FushaTekstit
@@ -187,7 +186,7 @@ export default function Portofoli() {
             <Butoni titulli={t("portofoli.ruaj")} ikona={ikonat.konfirmo} ngarkohet={shto.isPending} onPress={publiko} />
             <Butoni titulli={t("pergjithshme.anulo")} varianti="dytesor" onPress={() => setERe(null)} />
           </ScrollView>
-        </KeyboardAvoidingView>
+        </ZonaMeTastiere>
       </Modal>
     </View>
   );

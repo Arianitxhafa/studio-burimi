@@ -4,8 +4,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -37,6 +35,7 @@ import { prekja } from "../lib/prekja";
 import { STUDIO_ID } from "../lib/studio";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import { useEmratNeGjuhe } from "../hooks/useEmratNeGjuhe";
+import ZonaMeTastiere from "../components/ZonaMeTastiere";
 
 const SHEMBUJT = [
   "asistenti.shembull1",
@@ -109,10 +108,7 @@ export default function Asistenti() {
   const rezultati = rezervo.data;
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <ZonaMeTastiere style={styles.container}>
       <ScrollView
         bounces={false}
         overScrollMode="never"
@@ -323,7 +319,7 @@ export default function Asistenti() {
           </View>
         ) : null}
       </ScrollView>
-    </KeyboardAvoidingView>
+    </ZonaMeTastiere>
   );
 }
 

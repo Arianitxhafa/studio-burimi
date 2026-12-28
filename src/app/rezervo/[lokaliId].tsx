@@ -4,8 +4,6 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -52,6 +50,7 @@ import { afatiIAnulimit, formatoAfatin } from "../../lib/afatiIAnulimit";
 import type { OraELire } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
 import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
+import ZonaMeTastiere from "../../components/ZonaMeTastiere";
 
 const DITET_PERPARA = 30;
 
@@ -305,10 +304,7 @@ export default function Rezervo() {
   const afati = afatiIAnulimit(lokali.data);
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <ZonaMeTastiere style={styles.container}>
       <Stack.Screen options={{ title: lokali.data.emri }} />
       <ScrollView
         bounces={false}
@@ -549,7 +545,7 @@ export default function Rezervo() {
           style={styles.butoni}
         />
       </Animated.View>
-    </KeyboardAvoidingView>
+    </ZonaMeTastiere>
   );
 }
 

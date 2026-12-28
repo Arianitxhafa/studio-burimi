@@ -2,8 +2,6 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -32,6 +30,7 @@ import { lexoCmimin } from "../../lib/formatimi";
 import { zgjidhFoton, type Fotoja } from "../../lib/fotot";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
 import Celesi from "../../components/Celesi";
+import ZonaMeTastiere from "../../components/ZonaMeTastiere";
 
 // Shto ose ndrysho një produkt: foto, emri, kategoria, çmimi, stoku, përshkrimi dhe "aktiv".
 export default function FormaEProduktit() {
@@ -126,10 +125,7 @@ function Forma({ produkti }: { produkti?: Produkti }) {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <ZonaMeTastiere style={styles.container}>
       <Stack.Screen
         options={{
           title: t(produkti ? "dyqani.ndryshoProduktin" : "dyqani.produktIRi"),
@@ -285,7 +281,7 @@ function Forma({ produkti }: { produkti?: Produkti }) {
             fshi.mutate(produkti.id, { onSuccess: () => router.back() });
         }}
       />
-    </KeyboardAvoidingView>
+    </ZonaMeTastiere>
   );
 }
 

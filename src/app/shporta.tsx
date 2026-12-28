@@ -17,6 +17,7 @@ import { formatoCmimin } from "../lib/formatimi";
 import { prekja } from "../lib/prekja";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import { useEmratNeGjuhe } from "../hooks/useEmratNeGjuhe";
+import ZonaMeTastiere from "../components/ZonaMeTastiere";
 
 // Shporta: artikujt me sasi, shënimi dhe "Porosit". Porosia merret dhe paguhet në Studio.
 export default function Shporta() {
@@ -102,7 +103,9 @@ export default function Shporta() {
 
   return (
     <View style={styles.container}>
+      <ZonaMeTastiere vetemAndroid>
       <ScrollView
+        automaticallyAdjustKeyboardInsets
         bounces={false}
         overScrollMode="never"
         contentContainerStyle={[
@@ -175,6 +178,7 @@ export default function Shporta() {
           </View>
         ) : null}
       </ScrollView>
+      </ZonaMeTastiere>
 
       {shporta.artikujt.length > 0 ? (
         <View

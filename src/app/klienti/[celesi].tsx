@@ -31,6 +31,7 @@ import { formatoCmimin } from "../../lib/formatimi";
 import type { KlientiILokalit } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
 import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
+import ZonaMeTastiere from "../../components/ZonaMeTastiere";
 
 export default function DetajetEKlientit() {
   const { celesi } = useLocalSearchParams<{ celesi: string }>();
@@ -70,9 +71,10 @@ function Detajet({
   const shenimetNdryshuan = shenime.trim() !== (klienti.shenime ?? "");
 
   return (
-    <View style={styles.container}>
+    <ZonaMeTastiere vetemAndroid style={styles.container}>
       <Stack.Screen options={{ title: klienti.emri }} />
       <ScrollView
+        automaticallyAdjustKeyboardInsets
         bounces={false}
         overScrollMode="never"
         contentContainerStyle={[
@@ -218,7 +220,7 @@ function Detajet({
           </View>
         )}
       </ScrollView>
-    </View>
+    </ZonaMeTastiere>
   );
 }
 

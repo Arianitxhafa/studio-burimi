@@ -3,8 +3,6 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -29,6 +27,7 @@ import type { Sherbimi } from "../../lib/tipet";
 import { hapesira, rrezja, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
 import Celesi from "../../components/Celesi";
+import ZonaMeTastiere from "../../components/ZonaMeTastiere";
 
 const KOHEZGJATJET = [10, 15, 20, 25, 30, 40, 45, 50, 60, 75, 90, 120];
 
@@ -143,10 +142,7 @@ function Forma({ lokaliId, sherbimi, renditjaERe }: FormaProps) {
     : null;
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <ZonaMeTastiere style={styles.container}>
       <Stack.Screen
         options={{ title: t(sherbimi ? "sherbimet.ndrysho" : "sherbimet.iRi") }}
       />
@@ -280,7 +276,7 @@ function Forma({ lokaliId, sherbimi, renditjaERe }: FormaProps) {
           }}
         />
       )}
-    </KeyboardAvoidingView>
+    </ZonaMeTastiere>
   );
 }
 

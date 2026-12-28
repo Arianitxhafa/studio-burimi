@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from "react-native";
+import { ScrollView, StyleSheet, Text } from "react-native";
 import Butoni from "../components/Butoni";
 import FushaTekstit from "../components/FushaTekstit";
 import { ikonat } from "../components/Ikona";
@@ -15,6 +15,7 @@ import EkraniINgarkimit from "../components/EkraniINgarkimit";
 import { kaloNeEmail, ndryshoEmailin, useEmailIRikuperimit } from "../api/rivendosja";
 import { emailIVlefshem } from "../lib/gabimetEAuth";
 import { eshteEmailITelefonit, eshteTelefon, telefoniNgaEmaili } from "../lib/telefoni";
+import ZonaMeTastiere from "../components/ZonaMeTastiere";
 
 // Emri, telefoni dhe email-i i llogarisë (me të cilin hyn përdoruesi). Llogaritë e vjetra me numër
 // telefoni shtojnë këtu email-in dhe kalojnë në hyrje me email, si llogaritë e reja (kalo_ne_email).
@@ -69,7 +70,7 @@ function Forma({ emailIRikuperimit }: { emailIRikuperimit: string }) {
   }
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <ZonaMeTastiere style={styles.container}>
       <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={styles.permbajtja} keyboardShouldPersistTaps="handled">
         <HyrjaMeRadhe>
         <Text style={styles.email}>
@@ -115,7 +116,7 @@ function Forma({ emailIRikuperimit }: { emailIRikuperimit: string }) {
         <Butoni titulli={t("profili.ruaj")} onPress={ruaj} ngarkohet={ngarkohet} />
         </HyrjaMeRadhe>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </ZonaMeTastiere>
   );
 }
 

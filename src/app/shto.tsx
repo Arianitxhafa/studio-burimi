@@ -2,8 +2,6 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -42,6 +40,7 @@ import type { OraELire } from "../lib/tipet";
 import { hapesira, rrezja, type Ngjyrat } from "../theme";
 import HyrjaMeRadhe from "../components/HyrjaMeRadhe";
 import { useEmratNeGjuhe } from "../hooks/useEmratNeGjuhe";
+import ZonaMeTastiere from "../components/ZonaMeTastiere";
 
 function kthehu() {
   if (router.canGoBack()) router.back();
@@ -163,10 +162,7 @@ export default function ShtoTermin() {
   const berberet = stafi.data.filter((a) => a.aktiv);
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <ZonaMeTastiere style={styles.container}>
       <ScrollView
         bounces={false}
         overScrollMode="never"
@@ -380,7 +376,7 @@ export default function ShtoTermin() {
           style={styles.butoniRuaj}
         />
       </View>
-    </KeyboardAvoidingView>
+    </ZonaMeTastiere>
   );
 }
 

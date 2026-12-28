@@ -2,8 +2,6 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -31,6 +29,7 @@ import { hapesira, rrezja, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
 import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
 import Celesi from "../../components/Celesi";
+import ZonaMeTastiere from "../../components/ZonaMeTastiere";
 
 const PERQINDJET = [5, 10, 15, 20, 25, 30, 40, 50];
 const ORA = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -150,10 +149,7 @@ function Forma({ lokaliId, promocioni, sherbimet }: FormaProps) {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <ZonaMeTastiere style={styles.container}>
       <Stack.Screen
         options={{
           title: t(promocioni ? "promocionet.ndrysho" : "promocionet.ri"),
@@ -351,7 +347,7 @@ function Forma({ lokaliId, promocioni, sherbimet }: FormaProps) {
           }}
         />
       )}
-    </KeyboardAvoidingView>
+    </ZonaMeTastiere>
   );
 }
 

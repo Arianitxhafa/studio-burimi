@@ -26,6 +26,7 @@ import { dataISO, ditetEArdhshme, formatoDaten, ngaISO, shtoDite } from "../../.
 import type { IntervaliIOrarit, Pushimi } from "../../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../../theme";
 import Celesi from "../../../components/Celesi";
+import ZonaMeTastiere from "../../../components/ZonaMeTastiere";
 
 const ORET_E_PUSHIMIT = Array.from({ length: 31 }, (_, i) => {
   const minutat = 7 * 60 + i * 30; // 07:00 … 22:00
@@ -47,7 +48,8 @@ export default function EkraniIOraritTeBerberit() {
   }
 
   return (
-    <ScrollView bounces={false} overScrollMode="never" style={styles.container} contentContainerStyle={styles.permbajtja}>
+    <ZonaMeTastiere vetemAndroid>
+    <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" bounces={false} overScrollMode="never" style={styles.container} contentContainerStyle={styles.permbajtja}>
       {berberi && <Stack.Screen options={{ title: berberi.emri }} />}
       <SeksioniIOrarit
         lokaliId={lokaliId}
@@ -57,6 +59,7 @@ export default function EkraniIOraritTeBerberit() {
       />
       <SeksioniIPushimeve lokaliId={lokaliId} profiliId={id} />
     </ScrollView>
+    </ZonaMeTastiere>
   );
 }
 

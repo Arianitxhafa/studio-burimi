@@ -4,8 +4,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -29,6 +27,7 @@ import type { Koordinata, Lokali } from "../../lib/tipet";
 import { hapesira, rrezja, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
 import Celesi from "../../components/Celesi";
+import ZonaMeTastiere from "../../components/ZonaMeTastiere";
 
 export default function MenaxhoInfon() {
   const lokaliIm = useLokaliIm();
@@ -104,7 +103,7 @@ function Forma({ lokali }: { lokali: Lokali }) {
   }
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <ZonaMeTastiere style={styles.container}>
       <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={styles.permbajtja} keyboardShouldPersistTaps="handled">
         <HyrjaMeRadhe>
         <GabimiIFormes mesazhi={gabimiFotos ?? (perditeso.isError ? t("pergjithshme.gabimPapritur") : null)} />
@@ -216,7 +215,7 @@ function Forma({ lokali }: { lokali: Lokali }) {
       <View style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}>
         <Butoni titulli={t("info.ruaj")} ngarkohet={perditeso.isPending && !ngarkohetFoto} onPress={ruaj} />
       </View>
-    </KeyboardAvoidingView>
+    </ZonaMeTastiere>
   );
 }
 

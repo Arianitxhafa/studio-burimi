@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from "react-native";
+import { ScrollView, StyleSheet, Text } from "react-native";
 import Butoni from "../components/Butoni";
 import FushaTekstit from "../components/FushaTekstit";
 import { ikonat } from "../components/Ikona";
@@ -12,6 +12,7 @@ import { eshteOnline } from "../lib/lidhja";
 import { prekja } from "../lib/prekja";
 import { supabase } from "../lib/supabase";
 import { hapesira, type Ngjyrat } from "../theme";
+import ZonaMeTastiere from "../components/ZonaMeTastiere";
 
 const GJATESIA_MIN_FJALEKALIMIT = 8;
 
@@ -50,7 +51,7 @@ export default function NdryshoFjalekalimin() {
   }
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <ZonaMeTastiere style={styles.container}>
       <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={styles.permbajtja} keyboardShouldPersistTaps="handled">
         <Text style={styles.teksti}>{t("cilesimetKlient.fjalekalimiShenim")}</Text>
         <GabimiIFormes mesazhi={gabimi} />
@@ -82,7 +83,7 @@ export default function NdryshoFjalekalimin() {
         />
         <Butoni titulli={t("cilesimetKlient.fjalekalimiTeksti")} ngarkohet={ngarkohet} onPress={() => void ruaj()} />
       </ScrollView>
-    </KeyboardAvoidingView>
+    </ZonaMeTastiere>
   );
 }
 

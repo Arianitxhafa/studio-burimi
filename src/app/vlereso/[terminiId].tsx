@@ -2,8 +2,6 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  KeyboardAvoidingView,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -28,6 +26,7 @@ import { gjejViziten, yjetFillestare } from "../../lib/vizitat";
 import { hapesira, shkronjat, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
 import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
+import ZonaMeTastiere from "../../components/ZonaMeTastiere";
 
 export default function Vlereso() {
   const { terminiId, yjet } = useLocalSearchParams<{
@@ -84,10 +83,7 @@ function Forma({
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <ZonaMeTastiere style={styles.container}>
       <ScrollView
         bounces={false}
         overScrollMode="never"
@@ -145,7 +141,7 @@ function Forma({
           />
         </HyrjaMeRadhe>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </ZonaMeTastiere>
   );
 }
 
