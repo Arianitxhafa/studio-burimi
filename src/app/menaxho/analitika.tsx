@@ -187,7 +187,7 @@ function Karta({ vlera, etiketa, theksuar = false }: { vlera: string; etiketa: s
   return (
     <View style={[styles.karta, theksuar && styles.kartaETheksuar]}>
       <Text style={[styles.kartaVlera, theksuar && styles.kartaVleraETheksuar]}>{vlera}</Text>
-      <Text style={[styles.kartaEtiketa, theksuar && styles.kartaVleraETheksuar]} numberOfLines={2}>
+      <Text style={[styles.kartaEtiketa, theksuar && styles.kartaVleraETheksuar]} numberOfLines={3}>
         {etiketa}
       </Text>
     </View>

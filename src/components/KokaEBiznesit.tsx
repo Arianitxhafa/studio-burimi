@@ -32,7 +32,7 @@ export default function KokaEBiznesit({ titulli, shifrat }: Props) {
             <Text style={styles.vlera} numberOfLines={1} adjustsFontSizeToFit>
               {s.vlera}
             </Text>
-            <Text style={styles.etiketa} numberOfLines={1}>
+            <Text style={styles.etiketa} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
               {s.etiketa}
             </Text>
           </Animated.View>

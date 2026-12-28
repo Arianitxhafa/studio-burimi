@@ -212,6 +212,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     filtratScroll: {
       flexGrow: 0,
+      flexShrink: 0,
       marginBottom: hapesira.md,
     },
     filtrat: {

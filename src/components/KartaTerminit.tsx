@@ -31,7 +31,7 @@ export default function KartaTerminit({ termini, onPress }: Props) {
       style={({ pressed }) => [styles.karta, pressed && styles.shtypur]}
     >
       <View style={styles.kolonaOres}>
-        <Text style={[styles.ora, eZbehur && styles.zbehur]}>
+        <Text style={[styles.ora, eZbehur && styles.zbehur]} numberOfLines={1} adjustsFontSizeToFit>
           {termini.ora_lokale}
         </Text>
         <View style={[styles.vija, { backgroundColor: meta.ngjyra }]} />
