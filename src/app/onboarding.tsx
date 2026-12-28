@@ -12,6 +12,7 @@ import ShiritiIBerberit from "../components/ShiritiIBerberit";
 import { OraMbiFoto } from "../components/ZonaEOres";
 import { usePreferencat } from "../context/PreferencatContext";
 import { useStilet } from "../context/TemaContext";
+import { useKthimiNeAndroid } from "../lib/kthimiNeAndroid";
 import { FOTOT_E_STUDIOS } from "../lib/studio";
 import { hapesira, shkronjat, type Ngjyrat } from "../theme";
 
@@ -49,6 +50,8 @@ export default function Onboarding() {
     setFaqja(faqja - 1);
     scrollRef.current?.scrollTo({ x: gjeresia * (faqja - 1), animated: true });
   }
+
+  useKthimiNeAndroid(faqja > 0 ? kthehu : undefined);
 
   const eFundit = faqja === faqet.length - 1;
 

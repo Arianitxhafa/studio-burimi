@@ -8,8 +8,10 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { FOTO_E_LOKALIT } from "../lib/studio";
 import { ButoniKthehu } from "./ButoniKthehu";
+import { useKthimiNeAndroid } from "../lib/kthimiNeAndroid";
 import Marka from "./Marka";
 import { OraMbiFoto } from "./ZonaEOres";
+import ZonaMeTastiere from "./ZonaMeTastiere";
 
 type Props = {
   titulli: string;
@@ -31,10 +33,11 @@ export default function KornizaAuth({
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
+  useKthimiNeAndroid(onKthehu);
 
   return (
     // Logoja, titulli dhe teksti janë fiks sipër, jashtë lëvizjes: kur hapet tastiera (edhe te forma e
-    // gjatë e regjistrimit) lëviz vetëm forma poshtë tyre. Pa KeyboardAvoidingView.
+    // gjatë e regjistrimit) lëviz vetëm forma poshtë tyre.
     <View style={styles.container}>
       <OraMbiFoto />
       {/* Një punim i Studios sipër, që zbehet te sfondi. */}
@@ -58,6 +61,7 @@ export default function KornizaAuth({
         <Text style={styles.nentitulli}>{nentitulli}</Text>
       </View>
 
+      <ZonaMeTastiere vetemAndroid>
       <ScrollView
         style={styles.levizja}
         bounces={false}
@@ -74,6 +78,7 @@ export default function KornizaAuth({
 
         {fundi ? <View style={styles.fundi}>{fundi}</View> : null}
       </ScrollView>
+      </ZonaMeTastiere>
 
       {onKthehu ? (
         <View style={[styles.kthehu, { top: insets.top + 2 }]}>
