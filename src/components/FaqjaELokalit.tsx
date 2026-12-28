@@ -759,7 +759,9 @@ function Veprimi({
       style={({ pressed }) => [styles.veprimi, pressed && styles.shtypur]}
     >
       <Ikona emri={ikona} madhesia={18} ngjyra={ngjyrat.ari} />
-      <Text style={styles.veprimiTeksti}>{teksti}</Text>
+      <Text style={styles.veprimiTeksti} numberOfLines={1} adjustsFontSizeToFit>
+        {teksti}
+      </Text>
     </Pressable>
   );
 }
@@ -880,6 +882,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       alignItems: "center",
       justifyContent: "center",
       gap: 6,
+      paddingHorizontal: 4,
       height: 72,
       borderRadius: rrezja.lg,
       backgroundColor: ngjyrat.siperfaqja,
