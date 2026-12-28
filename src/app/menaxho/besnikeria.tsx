@@ -2,8 +2,6 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -22,6 +20,7 @@ import type { Lokali } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
 import Celesi from "../../components/Celesi";
+import ZonaMeTastiere from "../../components/ZonaMeTastiere";
 
 const VIZITAT = [5, 6, 8, 10, 12, 15];
 
@@ -66,7 +65,7 @@ function Forma({ lokali }: { lokali: Lokali }) {
   }
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <ZonaMeTastiere style={styles.container}>
       <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={styles.permbajtja} keyboardShouldPersistTaps="handled">
         <HyrjaMeRadhe>
         <View style={styles.parapamja}>
@@ -76,7 +75,7 @@ function Forma({ lokali }: { lokali: Lokali }) {
           <Text style={styles.parapamjaTitulli}>{lokali.emri}</Text>
           <Text style={styles.parapamjaRregulli}>
             {t("besnikeria.rregulli", {
-              numri: vizita,
+              count: vizita,
               shperblimi: shperblimi.trim() || t("besnikeria.shperblimiShembull"),
             })}
           </Text>
@@ -137,7 +136,7 @@ function Forma({ lokali }: { lokali: Lokali }) {
       <View style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}>
         <Butoni titulli={t("besnikeria.ruaj")} ngarkohet={perditeso.isPending} onPress={ruaj} />
       </View>
-    </KeyboardAvoidingView>
+    </ZonaMeTastiere>
   );
 }
 

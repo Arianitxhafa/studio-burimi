@@ -57,7 +57,7 @@ export default function TerminiIRadhes({ termini }: Props) {
       </View>
 
       <Text style={styles.kur} accessibilityLiveRegion="polite">
-        {larg ? t(larg.celesi, { numri: larg.numri }) : t("terminetEMia.tani")}
+        {larg ? t(larg.celesi, { count: larg.numri }) : t("terminetEMia.tani")}
       </Text>
       <Text style={styles.data}>
         {formatoDaten(termini.data_lokale, t)} · {termini.ora_lokale}

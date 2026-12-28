@@ -23,6 +23,7 @@ import KartaEVleresimit, {
 import Yjet from "../../components/Yjet";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { hapesira, shkronjat, type Ngjyrat } from "../../theme";
+import ZonaMeTastiere from "../../components/ZonaMeTastiere";
 
 // E përbashkët për klientin dhe stafin; pronari i lokalit mund të përgjigjet.
 export default function Vleresimet() {
@@ -42,7 +43,9 @@ export default function Vleresimet() {
   const permbledhja = permbledhjaEVleresimeve(lokali.data, ngaGoogle);
 
   return (
+    <ZonaMeTastiere vetemAndroid>
     <FlatList
+      automaticallyAdjustKeyboardInsets
       bounces={false}
       overScrollMode="never"
       style={styles.container}
@@ -71,7 +74,7 @@ export default function Vleresimet() {
             <Text style={styles.numri}>
               {t("vleresimet.mesatarja", {
                 mesatarja: permbledhja.mesatarja.toFixed(1),
-                numri: permbledhja.numri,
+                count: permbledhja.numri,
               })}
             </Text>
           </View>
@@ -122,6 +125,7 @@ export default function Vleresimet() {
         )
       }
     />
+    </ZonaMeTastiere>
   );
 }
 

@@ -171,7 +171,7 @@ function Rreshti({ klienti }: { klienti: KlientiILokalit }) {
       </View>
       <View style={styles.numrat}>
         <Text style={styles.shpenzuar}>{formatoCmimin(klienti.shpenzuar_centa)}</Text>
-        <Text style={styles.vizita}>{t("klientet.vizita", { numri: klienti.vizita })}</Text>
+        <Text style={styles.vizita}>{t("klientet.vizita", { count: klienti.vizita })}</Text>
       </View>
     </Pressable>
   );

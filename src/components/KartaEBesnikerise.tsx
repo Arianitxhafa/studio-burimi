@@ -32,7 +32,7 @@ export default function KartaEBesnikerise({ besnikeria: b, titulli, shenimi }: P
             {titulli ?? t("besnikeria.titulli")}
           </Text>
           <Text style={styles.rregulli} numberOfLines={2}>
-            {t("besnikeria.rregulli", { numri: b.nevojiten, shperblimi: emriNeGjuhe(b.shperblimi) })}
+            {t("besnikeria.rregulli", { count: b.nevojiten, shperblimi: emriNeGjuhe(b.shperblimi) })}
           </Text>
         </View>
       </View>

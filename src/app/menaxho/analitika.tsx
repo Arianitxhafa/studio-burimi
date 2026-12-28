@@ -140,7 +140,7 @@ function Permbajtja({ a, nga, deri }: { a: Analitika; nga: string; deri: string 
           <ShiritiHorizontal
             key={s.emri}
             emri={emriNeGjuhe(s.emri)}
-            vlera={t("analitika.termineNumri", { numri: s.termine })}
+            vlera={t("analitika.termineNumri", { count: s.termine })}
             pjesa={s.termine / maxSherbim}
           />
         ))}
@@ -154,7 +154,7 @@ function Permbajtja({ a, nga, deri }: { a: Analitika; nga: string; deri: string 
               <ShiritiHorizontal
                 key={b.emri}
                 emri={b.emri.split(" ")[0] || "—"}
-                vlera={`${t("analitika.termineNumri", { numri: b.termine })} · ${formatoCmimin(b.te_ardhura)}`}
+                vlera={`${t("analitika.termineNumri", { count: b.termine })} · ${formatoCmimin(b.te_ardhura)}`}
                 pjesa={b.termine / maxBerber}
               />
             ))}

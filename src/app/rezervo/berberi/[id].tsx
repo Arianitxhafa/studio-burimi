@@ -192,7 +192,7 @@ export default function ProfiliIBerberit() {
             style={styles.permbledhja}
           >
             {t("rezervimi.permbledhja", {
-              numri: teZgjedhurat.length,
+              count: teZgjedhurat.length,
               kohezgjatja: formatoKohezgjatjen(kohezgjatja),
               totali: formatoCmimin(totali),
             })}
