@@ -2,6 +2,9 @@ const { existsSync } = require("fs");
 const { join } = require("path");
 
 const PROJEKTI_EAS = "c7c3162d-5e73-4551-9bcd-c59f21c01dc4";
+// Projekti i dytë, te organizata "studio-burimi", vetëm për QR-në: Expo Go i hap projektet vetëm për
+// anëtarët e llogarisë së tyre, dhe te organizata ftohen testuesit me rolin Viewer. APK-ja mbetet te i pari.
+const PROJEKTI_I_TESTIMIT = "a613deb3-97e6-4870-b221-819ede0d954e";
 
 // Të dhënat e EAS shtohen vetëm kur ndërtohet APK-ja (STUDIO_APK=1) ose kur publikohet versioni
 // që shokët e hapin me QR në Expo Go (STUDIO_QR=1). Në zhvillim mbetet vetëm app.json, sepse me
@@ -23,9 +26,12 @@ module.exports = ({ config }) => {
     // Expo Go hap vetëm versionet me "runtimeVersion" të SDK-së së vet.
     ...(process.env.STUDIO_QR
       ? {
+          owner: "studio-burimi",
+          slug: "studio-burimi",
+          extra: { ...config.extra, eas: { projectId: PROJEKTI_I_TESTIMIT } },
           platforms: ["ios", "android"],
           runtimeVersion: { policy: "sdkVersion" },
-          updates: { url: `https://u.expo.dev/${PROJEKTI_EAS}` },
+          updates: { url: `https://u.expo.dev/${PROJEKTI_I_TESTIMIT}` },
         }
       : null),
   };
