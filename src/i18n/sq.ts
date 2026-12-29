@@ -324,9 +324,9 @@ export const sq = {
     mbyllurSot: "Sot mbyllur",
     kerkoKetu: "Kërko në këtë zonë",
     vendndodhjaIme: "Vendndodhja ime",
-    webTitulli: "Harta është në telefon",
-    webTeksti:
-      "Hap aplikacionin në telefon për hartën me rrugën deri te Studio Burimi.",
+    webTitulli: "Rruga deri te Studio",
+    webTeksti: "Harta me navigim është në aplikacion. Këtu rruga hapet te Google Maps.",
+    webHap: "Hap rrugën në Google Maps",
     lejoVendndodhjen: "Lejo vendndodhjen",
     nis: "Nis",
     meEShkurtra: "Rruga më e shkurtër",

@@ -328,9 +328,9 @@ export const en: Perkthimet = {
     mbyllurSot: "Closed today",
     kerkoKetu: "Search this area",
     vendndodhjaIme: "My location",
-    webTitulli: "The map is on your phone",
-    webTeksti:
-      "Open the app on your phone for the map with the route to Studio Burimi.",
+    webTitulli: "Directions to the Studio",
+    webTeksti: "The map with navigation is in the app. Here, directions open in Google Maps.",
+    webHap: "Open in Google Maps",
     lejoVendndodhjen: "Allow location",
     meEShkurtra: "Shortest route",
     rrugaShpejte: "Fastest",
