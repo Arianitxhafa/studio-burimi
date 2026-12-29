@@ -22,6 +22,7 @@ import { ShportaProvider, useShporta } from "../context/ShportaContext";
 import { TemaProvider, useTema } from "../context/TemaContext";
 import { useModiAktiv } from "../hooks/useModiAktiv";
 import { useNjoftimetEPrekura } from "../hooks/useNjoftimetEPrekura";
+import { useParangarkimi } from "../hooks/useParangarkimi";
 import { pyetPerNjoftimet } from "../lib/lejaENjoftimeve";
 import { hiqKujtesatEVjetra } from "../lib/kujtesat";
 import { regjistroNjoftimetPush } from "../lib/njoftimetPush";
@@ -75,6 +76,11 @@ export default function RootLayout() {
       </PreferencatProvider>
     </TemaProvider>
   );
+}
+
+function Parangarkimi() {
+  useParangarkimi();
+  return null;
 }
 
 function Navigimi() {
@@ -148,7 +154,7 @@ function Navigimi() {
   }, [perdoruesiId, pastroShporten]);
 
   // Splash screen-i mbetet derisa të dihet nëse përdoruesi ka hyrë dhe çfarë roli ka.
-  if (!gati) return null;
+  if (!gati) return pritetRoli ? <Parangarkimi /> : null;
 
   const kaHyre = sesioni !== null;
 
