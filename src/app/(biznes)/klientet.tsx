@@ -14,6 +14,8 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHapesiraETabeve } from "../../hooks/useHapesiraETabeve";
+import { useHapjaEPare } from "../../hooks/useHapjaEPare";
+import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import { useKlientet } from "../../api/biznesi";
 import { useLokaliIm } from "../../api/lokalet";
 import Avatar from "../../components/Avatar";
@@ -37,9 +39,12 @@ export default function Klientet() {
   const hapesiraETabeve = useHapesiraETabeve();
   const lokaliIm = useLokaliIm();
   const klientet = useKlientet(lokaliIm.data?.lokali.id);
+  const hapet = useHapjaEPare([lokaliIm, klientet]);
   const [kerkimi, setKerkimi] = useState("");
   const [filtri, setFiltri] = useState<Filtri>("teGjithe");
   const gjithsej = klientet.data ?? [];
+  // Pa të dhëna del "–": 0 do të thoshte se Studio s'ka klientë.
+  const shifra = (n: number) => (klientet.data ? String(n) : "–");
 
   const teFiltruar = useMemo(() => {
     const k = kerkimi.trim().toLowerCase();
@@ -53,14 +58,16 @@ export default function Klientet() {
     );
   }, [klientet.data, kerkimi, filtri]);
 
+  if (hapet) return <EkraniINgarkimit pyetjet={[]} />;
+
   return (
     <View style={[styles.container, { paddingTop: insets.top + hapesira.lg }]}>
       <KokaEBiznesit
         titulli={t("tabs.klientet")}
         shifrat={[
-          { vlera: String(gjithsej.length), etiketa: t("klientet.gjithsej") },
-          { vlera: String(gjithsej.filter((x) => x.vip).length), etiketa: t("klientet.vip") },
-          { vlera: String(gjithsej.filter((x) => x.termini_i_ardhshem).length), etiketa: t("klientet.meTermin") },
+          { vlera: shifra(gjithsej.length), etiketa: t("klientet.gjithsej") },
+          { vlera: shifra(gjithsej.filter((x) => x.vip).length), etiketa: t("klientet.vip") },
+          { vlera: shifra(gjithsej.filter((x) => x.termini_i_ardhshem).length), etiketa: t("klientet.meTermin") },
         ]}
       />
 

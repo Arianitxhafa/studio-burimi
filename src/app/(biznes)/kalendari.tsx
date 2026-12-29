@@ -13,6 +13,7 @@ import {
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTani } from "../../hooks/useTani";
+import { useHapjaEPare } from "../../hooks/useHapjaEPare";
 import { useSot } from "../../hooks/useSot";
 import { useHapesiraETabeve } from "../../hooks/useHapesiraETabeve";
 import { usePushimet, useTerminetEPeriudhes } from "../../api/biznesi";
@@ -103,6 +104,8 @@ export default function Kalendari() {
     ngaISO(shtoDite(deri, 1)).toISOString(),
   );
 
+  const hapet = useHapjaEPare([lokaliIm, stafi, orari, terminet], [pushimet]);
+
   const berberet = (stafi.data ?? []).filter((a) => a.aktiv);
 
   // Kalendari tregon orët e punës së lokalit, të zgjeruara nëse ka termine jashtë tyre.
@@ -144,7 +147,7 @@ export default function Kalendari() {
   }
 
   // isLoading (jo isPending): pa lokal, query-t e varura janë të çaktivizuara dhe s'ngarkohen kurrë.
-  if (lokaliIm.isPending || stafi.isLoading) {
+  if (hapet || lokaliIm.isPending || stafi.isLoading) {
     return (
       <View style={[styles.container, styles.qendra]}>
         <ActivityIndicator color={ngjyrat.ari} />
@@ -209,13 +212,13 @@ export default function Kalendari() {
       <KokaEBiznesit
         titulli={t("tabs.kalendari")}
         shifrat={[
-          { vlera: String(teVlefshme.length), etiketa: t("kalendari.termine") },
+          { vlera: terminet.data ? String(teVlefshme.length) : "–", etiketa: t("kalendari.termine") },
           {
-            vlera: formatoCmimin(ePritshme),
+            vlera: terminet.data ? formatoCmimin(ePritshme) : "–",
             etiketa: t("kalendari.tePritshme"),
           },
           {
-            vlera: formatoCmimin(eMbledhur),
+            vlera: terminet.data ? formatoCmimin(eMbledhur) : "–",
             etiketa: t("kalendari.teMbledhura"),
           },
         ]}

@@ -17,8 +17,10 @@ import { LinearGradient } from "expo-linear-gradient";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTani } from "../../hooks/useTani";
+import { useHapjaEPare } from "../../hooks/useHapjaEPare";
+import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import { useHapesiraETabeve } from "../../hooks/useHapesiraETabeve";
-import { useTerminetEAfert } from "../../api/biznesi";
+import { useAnulimetEFundit, useTerminetEAfert } from "../../api/biznesi";
 import { useLokaliIm } from "../../api/lokalet";
 import { useKerkesatPerStaf } from "../../api/stafi";
 import { useTerminetELokalit } from "../../api/terminet";
@@ -70,7 +72,9 @@ export default function Sot() {
     ? ""
     : emriIShfaqur.split(" ")[0];
 
-  const kerkesat = useKerkesatPerStaf(lokaliIm.data?.roli === "pronar").data?.length;
+  const kerkesatPerStaf = useKerkesatPerStaf(lokaliIm.data?.roli === "pronar");
+  const kerkesat = kerkesatPerStaf.data?.length;
+  const anulimet = useAnulimetEFundit(lokali?.id);
 
   const sot = useSot();
   const ditet = useMemo(() => ditetEArdhshme(14, ngaISO(sot)), [sot]);
@@ -98,6 +102,7 @@ export default function Sot() {
   );
   // Kur dita e zgjedhur s'ka termin të hapur, shfaqet më i afërti i ditëve të tjera, me datën e tij.
   const teAfert = useTerminetEAfert(lokali?.id, sot);
+  const hapet = useHapjaEPare([lokaliIm, terminet], [teAfert, anulimet, kerkesatPerStaf]);
   const neDiteTjeter =
     iKesajDite || terminet.isPending
       ? undefined
@@ -125,6 +130,8 @@ export default function Sot() {
       </View>
     );
   }
+
+  if (hapet) return <EkraniINgarkimit pyetjet={[]} />;
 
   if (!lokali) {
     return (
@@ -231,7 +238,11 @@ export default function Sot() {
             </Text>
           </Pressable>
         </Animated.View>
-      ) : (
+      ) : terminet.isPending ? (
+        <View style={[styles.iRadhes, styles.iRadhesBosh]}>
+          <ActivityIndicator color={ngjyrat.ari} />
+        </View>
+      ) : !terminet.data ? null : (
         <View style={[styles.iRadhes, styles.iRadhesBosh]}>
           <Text style={styles.iRadhesBoshTeksti}>{t("sot.asnjeIHapur")}</Text>
           {teAfert.isSuccess ? (
@@ -245,7 +256,7 @@ export default function Sot() {
       <Animated.View style={styles.statistikat}>
         <Statistika
           etiketa={t("statuset.ne_pritje")}
-          vlera={String(numri("ne_pritje"))}
+          vlera={terminet.data ? String(numri("ne_pritje")) : "–"}
           ngjyra={statusetMeta.ne_pritje.ngjyra}
           aktiv={filtri === "ne_pritje"}
           onPress={() =>
@@ -254,7 +265,7 @@ export default function Sot() {
         />
         <Statistika
           etiketa={t("statuset.konfirmuar")}
-          vlera={String(numri("konfirmuar"))}
+          vlera={terminet.data ? String(numri("konfirmuar")) : "–"}
           ngjyra={statusetMeta.konfirmuar.ngjyra}
           aktiv={filtri === "konfirmuar"}
           onPress={() =>
@@ -263,7 +274,7 @@ export default function Sot() {
         />
         <Statistika
           etiketa={t("sot.teArdhura")}
-          vlera={formatoCmimin(teArdhurat)}
+          vlera={terminet.data ? formatoCmimin(teArdhurat) : "–"}
           ngjyra={statusetMeta.perfunduar.ngjyra}
           aktiv={filtri === "perfunduar"}
           onPress={() =>
@@ -338,7 +349,7 @@ export default function Sot() {
                 {f === "te_gjitha" ? t("sot.teGjitha") : t(`statuset.${f}`)}
               </Text>
               <Text style={[styles.chipNumri, aktiv && styles.chipTekstiAktiv]}>
-                {sasia}
+                {terminet.data ? sasia : "–"}
               </Text>
             </Pressable>
           );
@@ -348,8 +359,8 @@ export default function Sot() {
       <Text style={styles.seksioni}>
         {filtri === "te_gjitha"
           ? t("sot.orariIDites")
-          : t(`statuset.${filtri}`)}{" "}
-        · {teFiltruara.length}
+          : t(`statuset.${filtri}`)}
+        {terminet.data ? ` · ${teFiltruara.length}` : ""}
       </Text>
     </View>
   );

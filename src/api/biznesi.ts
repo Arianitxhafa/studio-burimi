@@ -43,7 +43,17 @@ const DITET_E_AFERTA = 30;
 export function useNdryshimetEAfert(lokaliId: string | undefined): TerminiIKalendarit[] {
   const sot = useSot();
   const terminet = useTerminetEPeriudhes(lokaliId, sot, shtoDite(sot, DITET_E_AFERTA));
-  const anulimet = useQuery({
+  const anulimet = useAnulimetEFundit(lokaliId);
+  const teAnuluar = new Set(anulimet.data ?? []);
+  return (terminet.data ?? []).filter(
+    (x) =>
+      (x.statusi === "ne_pritje" && Date.parse(x.fillon_me) > terminet.dataUpdatedAt) ||
+      (x.idte ?? [x.id]).some((id) => teAnuluar.has(id)),
+  );
+}
+
+export function useAnulimetEFundit(lokaliId: string | undefined) {
+  return useQuery({
     queryKey: ["terminet-e-periudhes", lokaliId, "anulimet-e-fundit"],
     enabled: Boolean(lokaliId),
     queryFn: async () => {
@@ -58,12 +68,6 @@ export function useNdryshimetEAfert(lokaliId: string | undefined): TerminiIKalen
       return (data ?? []).map((x) => x.id as string);
     },
   });
-  const teAnuluar = new Set(anulimet.data ?? []);
-  return (terminet.data ?? []).filter(
-    (x) =>
-      (x.statusi === "ne_pritje" && Date.parse(x.fillon_me) > terminet.dataUpdatedAt) ||
-      (x.idte ?? [x.id]).some((id) => teAnuluar.has(id)),
-  );
 }
 
 // Terminet e 30 ditëve të ardhshme (e njëjta pyetje si më sipër), për njoftimet me aplikacion të
