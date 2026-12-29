@@ -1,5 +1,4 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
 import { t as perkthe } from "i18next";
 import { Platform } from "react-native";
@@ -27,8 +26,9 @@ export async function regjistroNjoftimetPush(): Promise<void> {
       importance: Notifications.AndroidImportance.HIGH,
     });
   }
-  const projectId = Constants.easConfig?.projectId ?? PROJEKTI_EAS;
-  const { data: tokeni } = await Notifications.getExpoPushTokenAsync({ projectId });
+  // Gjithmonë i njëjti projekt, edhe kur aplikacioni hapet nga projekti i testimit (app.config.js): Expo e
+  // refuzon dërgimin te disa telefona njëherësh kur tokenat janë nga projekte të ndryshme.
+  const { data: tokeni } = await Notifications.getExpoPushTokenAsync({ projectId: PROJEKTI_EAS });
   const { error } = await supabase.rpc("ruaj_tokenin_e_njoftimeve", {
     p_tokeni: tokeni,
     p_platforma: Platform.OS,
