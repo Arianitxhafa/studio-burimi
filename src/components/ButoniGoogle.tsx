@@ -14,13 +14,13 @@ type Props = {
   onGabimi: (mesazhi: string | null) => void;
 };
 
-// "Vazhdo me Google" te hyrja dhe regjistrimi, nën butonin kryesor. Nuk shfaqet derisa Google të jetë
-// ndezur te Supabase. Stafi hyn njësoj si me email.
+// "Vazhdo me Google" te hyrja dhe regjistrimi, nën butonin kryesor. Nuk shfaqet kur Google
+// është i fikur te Supabase. Stafi hyn njësoj si me email.
 export default function ButoniGoogle({ siStaf, onGabimi }: Props) {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
-  const { data: iNdezur } = useGoogleINdezur();
+  const iNdezur = useGoogleINdezur();
   const [ngarkohet, setNgarkohet] = useState(false);
 
   if (!iNdezur) return null;

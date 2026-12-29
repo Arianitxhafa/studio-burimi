@@ -9,11 +9,12 @@ import { dergoMireseardhjen } from "./konfirmimet";
 // Vetëm në web: mbyll dritaren e Google kur ajo kthehet te aplikacioni.
 WebBrowser.maybeCompleteAuthSession();
 
-// A është ndezur Google te Supabase (Authentication → Sign In / Providers). Butoni shfaqet vetëm
-// atëherë, ndaj ndezja dhe fikja s'kërkojnë version të ri të aplikacionit. Në web hyrja bëhet me
-// email: kthimi nga Google te Supabase lejohet vetëm për aplikacionin.
-export function useGoogleINdezur() {
-  return useQuery({
+// A është ndezur Google te Supabase (Authentication → Sign In / Providers). Butoni shfaqet
+// menjëherë, pa pritur përgjigjen, dhe hiqet vetëm kur serveri thotë se Google është i fikur: ndezja
+// dhe fikja s'kërkojnë version të ri të aplikacionit. Në web hyrja bëhet me email: kthimi nga Google
+// te Supabase lejohet vetëm për aplikacionin.
+export function useGoogleINdezur(): boolean {
+  const { data } = useQuery({
     queryKey: ["hyrja-me-google"],
     enabled: Platform.OS !== "web",
     queryFn: async () => {
@@ -25,6 +26,7 @@ export function useGoogleINdezur() {
       return external?.google === true;
     },
   });
+  return Platform.OS !== "web" && data !== false;
 }
 
 // Hap faqen e Google në shfletuesin e sistemit dhe, kur kthehet, hap sesionin. Llogaria me të njëjtin
