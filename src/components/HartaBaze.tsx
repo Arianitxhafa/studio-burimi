@@ -10,17 +10,18 @@ import {
   useImperativeHandle,
   useRef,
   useState,
+  type ComponentRef,
   type ReactNode,
   type Ref,
 } from "react";
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
-import { WebView } from "react-native-webview";
 import { gjuhaAktuale } from "../i18n";
 import { faqjaEHartes } from "../lib/faqjaEHartes";
 import { paketaEHartes } from "../lib/paketaEHartes";
 import { useTema } from "../context/TemaContext";
+import { FaqjaWeb } from "./FaqjaWeb";
 
-// Harta e aplikacionit në iOS dhe Android: MapLibre brenda një WebView (src/lib/faqjaEHartes.ts), pa
+// Harta e aplikacionit në iOS, Android dhe web: MapLibre brenda një faqeje (src/lib/faqjaEHartes.ts), pa
 // çelës dhe pa pagesë, që pamja të jetë e njëjtë në të dy telefonat dhe të punojë në Expo Go.
 type Pika = { latitude: number; longitude: number };
 type Zona = Pika & { latitudeDelta: number; longitudeDelta: number };
@@ -105,7 +106,7 @@ function MapView({
       aktiv = false;
     };
   }, []);
-  const faqja = useRef<WebView<object>>(null);
+  const faqja = useRef<ComponentRef<typeof FaqjaWeb>>(null);
   const gati = useRef(false);
   const radha = useRef<string[]>([]);
   const zona = useRef(initialRegion);
@@ -200,7 +201,7 @@ function MapView({
       ]}
     >
       {html !== null && (
-        <WebView<object>
+        <FaqjaWeb
           ref={faqja}
           source={{ html, baseUrl: ADRESA_BAZE }}
           originWhitelist={["*"]}

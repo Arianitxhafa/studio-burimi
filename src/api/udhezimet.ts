@@ -55,7 +55,8 @@ async function pritRadhen() {
 async function merrRrugen(nga: Koordinata, deri: Koordinata, menyra: MenyraEUdhetimit): Promise<Rruga[]> {
   const url = `${SERVERI}/${PROFILI[menyra]}/${nga.lng},${nga.lat};${deri.lng},${deri.lat}?alternatives=3&overview=full&geometries=geojson&steps=true`;
   await pritRadhen();
-  const pergjigja = await fetch(url, { headers: { "User-Agent": "StudioBurimi/1.0" } });
+  // Shfletuesi e vendos vetë "User-Agent"; po ta shtonim ne, serveri do ta refuzonte kërkesën.
+  const pergjigja = await fetch(url, Platform.OS === "web" ? undefined : { headers: { "User-Agent": "StudioBurimi/1.0" } });
   if (!pergjigja.ok) throw new Error(`OSRM ${pergjigja.status}`);
   const trupi = (await pergjigja.json()) as {
     code: string;
