@@ -49,6 +49,7 @@ import { shtoNeKalendar } from "../../lib/kalendari";
 import { afatiIAnulimit, formatoAfatin } from "../../lib/afatiIAnulimit";
 import type { OraELire } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
+import { useHapjaEPare } from "../../hooks/useHapjaEPare";
 import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
 import ZonaMeTastiere from "../../components/ZonaMeTastiere";
 
@@ -85,6 +86,7 @@ export default function Rezervo() {
   const lokali = useLokali(lokaliId);
   const sherbimet = useSherbimet(lokaliId);
   const stafi = useStafi(lokaliId);
+  const hapet = useHapjaEPare([lokali, sherbimet], [stafi]);
   const rezervo = useRezervoTermin();
 
   const sot = useSot();
@@ -188,7 +190,7 @@ export default function Rezervo() {
     );
   }
 
-  if (!lokali.data || !sherbimet.data) {
+  if (hapet || !lokali.data || !sherbimet.data) {
     return (
       <>
         <Stack.Screen options={{ title: t("rezervimi.titulli") }} />

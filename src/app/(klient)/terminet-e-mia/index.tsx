@@ -12,6 +12,7 @@ import {
   View,
 } from "react-native";
 import { useTani } from "../../../hooks/useTani";
+import { useHapjaEPare } from "../../../hooks/useHapjaEPare";
 import { useHapesiraETabeve } from "../../../hooks/useHapesiraETabeve";
 import {
   useLargohuNgaLista,
@@ -49,6 +50,8 @@ export default function TerminetEMia() {
   const styles = useStilet(krijoStilet);
   const hapesiraETabeve = useHapesiraETabeve();
   const terminet = useTerminetEMia();
+  const pritja = useListaImeEPritjes();
+  const hapet = useHapjaEPare([terminet], [pritja]);
   const anulo = useAnuloTerminin();
   const [skeda, setSkeda] = useState<Skeda>("teArdhshme");
   const [perTeAnuluar, setPerTeAnuluar] = useState<TerminiIKlientit | null>(
@@ -77,7 +80,7 @@ export default function TerminetEMia() {
       <FlatList
         bounces={false}
         overScrollMode="never"
-        data={lista}
+        data={hapet ? [] : lista}
         keyExtractor={(x) => x.id}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={[styles.lista, { paddingBottom: hapesiraETabeve }]}
@@ -90,7 +93,7 @@ export default function TerminetEMia() {
           />
         }
         ListHeaderComponent={
-          <>
+          hapet ? undefined : <>
             {skeda === "teArdhshme" && teArdhshme[0] ? (
               <TerminiIRadhes termini={teArdhshme[0]} />
             ) : null}
@@ -137,7 +140,7 @@ export default function TerminetEMia() {
           </Animated.View>
         )}
         ListEmptyComponent={
-          terminet.isPending ? (
+          hapet || terminet.isPending ? (
             <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
           ) : terminet.isError ? (
             <View style={styles.bosh}>

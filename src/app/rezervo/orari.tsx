@@ -12,6 +12,7 @@ import {
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSot } from "../../hooks/useSot";
+import { useHapjaEPare } from "../../hooks/useHapjaEPare";
 import { useLokali } from "../../api/lokalet";
 import {
   useOraretEBerberit,
@@ -91,7 +92,9 @@ export default function OrariIRezervimit() {
   );
   const oret = useOraretEBerberit(berberiId, data, kohezgjatja);
   // Një rezervim në ditë: kur klienti e ka tashmë, në vend të orëve del termini i tij.
-  const terminiIDites = rezervimiNeDite(useTerminetEMia().data, data);
+  const teMiat = useTerminetEMia();
+  const hapet = useHapjaEPare([sherbimet, oret], [teMiat]);
+  const terminiIDites = rezervimiNeDite(teMiat.data, data);
   const ora =
     oraEZgjedhur ??
     (oraNgaAsistenti && !terminiIDites
@@ -216,6 +219,15 @@ export default function OrariIRezervimit() {
 
   const lista = oret.data ?? [];
 
+  if (hapet) {
+    return (
+      <>
+        <Stack.Screen options={{ title: t("rezervimi.orariTitulli") }} />
+        <EkraniINgarkimit pyetjet={[]} />
+      </>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <Stack.Screen options={{ title: t("rezervimi.orariTitulli") }} />
@@ -312,8 +324,8 @@ export default function OrariIRezervimit() {
               />
             </View>
           </View>
-        ) : !oret.data && oret.isError ? (
-          <EkraniINgarkimit pyetjet={[oret]} />
+        ) : !oret.data && (oret.isError || sherbimet.isError) ? (
+          <EkraniINgarkimit pyetjet={[sherbimet, oret]} />
         ) : oret.isPending ? (
           <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
         ) : lista.length === 0 ? (
