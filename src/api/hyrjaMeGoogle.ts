@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
+import { Platform } from "react-native";
 import { adresaEKthimit, lexoPergjigjenEHyrjes } from "../lib/pergjigjaEHyrjes";
 import { supabase } from "../lib/supabase";
 import { dergoMireseardhjen } from "./konfirmimet";
@@ -9,10 +10,12 @@ import { dergoMireseardhjen } from "./konfirmimet";
 WebBrowser.maybeCompleteAuthSession();
 
 // A është ndezur Google te Supabase (Authentication → Sign In / Providers). Butoni shfaqet vetëm
-// atëherë, ndaj ndezja dhe fikja s'kërkojnë version të ri të aplikacionit.
+// atëherë, ndaj ndezja dhe fikja s'kërkojnë version të ri të aplikacionit. Në web hyrja bëhet me
+// email: kthimi nga Google te Supabase lejohet vetëm për aplikacionin.
 export function useGoogleINdezur() {
   return useQuery({
     queryKey: ["hyrja-me-google"],
+    enabled: Platform.OS !== "web",
     queryFn: async () => {
       const pergjigja = await fetch(`${process.env.EXPO_PUBLIC_SUPABASE_URL}/auth/v1/settings`, {
         headers: { apikey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "" },
