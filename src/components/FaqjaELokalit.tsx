@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSot } from "../hooks/useSot";
+import { useHapjaEPare } from "../hooks/useHapjaEPare";
 import { useLokali } from "../api/lokalet";
 import { useOrari } from "../api/orari";
 import { useSherbimet } from "../api/sherbimet";
@@ -86,8 +87,23 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
   const stafi = useStafi(id);
   const modi = useModiAktiv();
   const hapUdhezimet = useHapUdhezimet();
+  // Pjesët më poshtë i marrin vetë këto të dhëna; këtu vetëm priten, që faqja të hapet e plotë.
+  const { sesioni } = useAuth();
+  const promocionet = usePromocionet(id);
+  const portofoli = usePortofoli(id);
+  const vleresimet = useVleresimetELokalit(id);
+  const ngaGoogle = useVleresimetNgaGoogle(id);
+  const besnikeria = useBesnikeria(
+    id,
+    sesioni ? `id:${sesioni.user.id}` : undefined,
+    lokali.data?.besnikeria_aktive === true && modi === "klient",
+  );
+  const hapet = useHapjaEPare(
+    [lokali, sherbimet, orari],
+    [stafi, promocionet, portofoli, vleresimet, ngaGoogle, besnikeria],
+  );
 
-  if (!lokali.data && !lokali.isSuccess) {
+  if (hapet || (!lokali.data && !lokali.isSuccess)) {
     return (
       <>
         <EkraniINgarkimit pyetjet={[lokali]} />
@@ -131,7 +147,8 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
   const mundTeRezervoje =
     !ngaOsm && modi === "klient" && sherbimetAktive.length > 0;
   // Lokalet pa rezervim online: shiriti poshtë thërret lokalin ose hap udhëzimet.
-  const meTelefon = !mundTeRezervoje && modi === "klient";
+  const meTelefon =
+    !mundTeRezervoje && modi === "klient" && (ngaOsm || sherbimet.data !== undefined);
   const thirr = () => Linking.openURL(`tel:${l.telefoni?.replace(/\s/g, "")}`);
   const udhezimet = () => hapUdhezimet(l);
   // Shiriti i tab-eve të iOS/Android noton mbi përmbajtjen poshtë.
@@ -388,7 +405,7 @@ export default function FaqjaELokalit({ id, neTab = false }: Props) {
           )}
 
           <Text style={styles.seksioni}>{t("profiliLokalit.orari")}</Text>
-          {!kaOrar && orari.isSuccess ? (
+          {!kaOrar ? (
             <Text style={styles.paTeDhena}>
               {t("profiliLokalit.orariINjohur")}
             </Text>

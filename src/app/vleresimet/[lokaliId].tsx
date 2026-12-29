@@ -9,6 +9,8 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHapjaEPare } from "../../hooks/useHapjaEPare";
+import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import { useLokali, useLokaliIm } from "../../api/lokalet";
 import {
   permbledhjaEVleresimeve,
@@ -35,12 +37,16 @@ export default function Vleresimet() {
   const lokali = useLokali(lokaliId);
   const lokaliIm = useLokaliIm();
   const vleresimet = useVleresimetELokalit(lokaliId);
-  const ngaGoogle = useVleresimetNgaGoogle(lokaliId).data ?? [];
+  const google = useVleresimetNgaGoogle(lokaliId);
+  const ngaGoogle = google.data ?? [];
+  const hapet = useHapjaEPare([lokali, vleresimet], [google]);
   const eshtePronar =
     lokaliIm.data?.roli === "pronar" && lokaliIm.data.lokali.id === lokaliId;
   const lista = vleresimet.data?.pages.flat() ?? [];
   // Koka numëron bashkë vlerësimet në aplikacion dhe ato nga Google.
   const permbledhja = permbledhjaEVleresimeve(lokali.data, ngaGoogle);
+
+  if (hapet) return <EkraniINgarkimit pyetjet={[]} />;
 
   return (
     <ZonaMeTastiere vetemAndroid>
