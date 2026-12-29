@@ -5,6 +5,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTani } from "../../../hooks/useTani";
 import { useSot } from "../../../hooks/useSot";
+import { useHapjaEPare } from "../../../hooks/useHapjaEPare";
+import EkraniINgarkimit from "../../../components/EkraniINgarkimit";
 import { useHapesiraETabeve } from "../../../hooks/useHapesiraETabeve";
 import { useLokali } from "../../../api/lokalet";
 import { useOrari } from "../../../api/orari";
@@ -39,11 +41,15 @@ export default function Ballina() {
   const insets = useSafeAreaInsets();
   const hapesiraETabeve = useHapesiraETabeve();
   const { emriIShfaqur } = useAuth();
-  const studio = useLokali(STUDIO_ID).data;
+  const lokali = useLokali(STUDIO_ID);
+  const studio = lokali.data;
   const hapUdhezimet = useHapUdhezimet();
-  const orari = useOrari(STUDIO_ID).data ?? [];
+  const oraret = useOrari(STUDIO_ID);
+  const orari = oraret.data ?? [];
   const terminet = useTerminetEMia();
-  const sherbimet = (useSherbimet(STUDIO_ID).data ?? [])
+  const teGjithaSherbimet = useSherbimet(STUDIO_ID);
+  const hapet = useHapjaEPare([terminet], [lokali, oraret, teGjithaSherbimet]);
+  const sherbimet = (teGjithaSherbimet.data ?? [])
     .filter((s) => s.aktiv)
     .slice(0, 4);
   const sot = ngaISO(useSot());
@@ -66,6 +72,8 @@ export default function Ballina() {
       ? ""
       : emriIShfaqur.split(" ")[0];
   const dataESotme = `${t(celesiIDites(sot.getDay()))}, ${sot.getDate()} ${t(`koha.m${sot.getMonth()}` as "koha.m0")}`;
+
+  if (hapet) return <EkraniINgarkimit pyetjet={[]} />;
 
   return (
     <ScrollView
@@ -167,6 +175,19 @@ export default function Ballina() {
                 }
               />
             </View>
+          </>
+        ) : !terminet.data ? (
+          // Terminet s'u morën: "Ende pa termin" do të ishte e pasaktë.
+          <>
+            <Text style={styles.terminiCka}>{t("pergjithshme.gabimPapritur")}</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void terminet.refetch()}
+              style={({ pressed }) => [styles.terminiButoni, pressed && styles.shtypur]}
+            >
+              <Ikona emri={ikonat.kthe} madhesia={16} ngjyra={ngjyrat.mbiAri} />
+              <Text style={styles.terminiButoniTeksti}>{t("zbulo.provoPerseri")}</Text>
+            </Pressable>
           </>
         ) : (
           <>
