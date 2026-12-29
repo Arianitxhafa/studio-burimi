@@ -7,6 +7,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHapesiraETabeve } from "../../hooks/useHapesiraETabeve";
+import { useHapjaEPare } from "../../hooks/useHapjaEPare";
+import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import { useShtypja } from "../../hooks/useShtypja";
 import { usePorositeEStudios, useProduktet } from "../../api/dyqani";
 import { useLokaliIm, usePerditesoLokalin } from "../../api/lokalet";
@@ -91,12 +93,16 @@ function PaneliILokalit({ lokali, eshtePronar }: { lokali: Lokali; eshtePronar: 
   const perdoruesiId = useAuth().sesioni?.user.id;
   const porosite = usePorositeEStudios(true);
   const produktet = useProduktet();
-  const kerkesat = useKerkesatPerStaf(eshtePronar).data?.length;
+  const kerkesatPerStaf = useKerkesatPerStaf(eshtePronar);
+  const kerkesat = kerkesatPerStaf.data?.length;
+  const hapet = useHapjaEPare([], [sherbimet, orari, porosite, produktet, kerkesatPerStaf]);
   const porositeEHapura = porosite.data?.filter((p) => p.statusi === "e_re" || p.statusi === "gati").length;
 
   const kaSherbime = (sherbimet.data ?? []).some((s) => s.aktiv);
   const kaOrar = (orari.data ?? []).length > 0;
   const mundTePublikohet = kaSherbime && kaOrar;
+
+  if (hapet) return <EkraniINgarkimit pyetjet={[]} />;
 
   return (
     <>

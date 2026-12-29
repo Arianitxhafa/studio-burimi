@@ -28,6 +28,7 @@ import { GabimiIFormes } from "../../components/KornizaAuth";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { formatoDaten } from "../../lib/datat";
 import { formatoCmimin } from "../../lib/formatimi";
+import { useHapjaEPare } from "../../hooks/useHapjaEPare";
 import type { KlientiILokalit } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
 import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
@@ -65,10 +66,20 @@ function Detajet({
   const insets = useSafeAreaInsets();
   const historiku = useHistorikuIKlientit(lokaliId, klienti.celesi);
   const besnikeria = useBesnikeria(lokaliId, klienti.celesi);
+  const hapet = useHapjaEPare([historiku], [besnikeria]);
   const ruaj = useRuajKlientin(lokaliId);
   const [shenime, setShenime] = useState(klienti.shenime ?? "");
 
   const shenimetNdryshuan = shenime.trim() !== (klienti.shenime ?? "");
+
+  if (hapet) {
+    return (
+      <>
+        <Stack.Screen options={{ title: klienti.emri }} />
+        <EkraniINgarkimit pyetjet={[]} />
+      </>
+    );
+  }
 
   return (
     <ZonaMeTastiere vetemAndroid style={styles.container}>

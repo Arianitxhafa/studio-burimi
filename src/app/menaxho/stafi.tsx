@@ -2,13 +2,14 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLokaliIm } from "../../api/lokalet";
-import { useNdryshoAnetarin, useStafi } from "../../api/stafi";
+import { useKerkesatPerStaf, useNdryshoAnetarin, useStafi, useStafiPaLlogari } from "../../api/stafi";
 import Avatar from "../../components/Avatar";
 import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import KerkesatEStafit from "../../components/KerkesatEStafit";
 import { GabimiIFormes } from "../../components/KornizaAuth";
 import { useAuth } from "../../context/AuthContext";
 import { useStilet } from "../../context/TemaContext";
+import { useHapjaEPare } from "../../hooks/useHapjaEPare";
 import { hapesira, rrezja, type Ngjyrat } from "../../theme";
 import HyrjaMeRadhe from "../../components/HyrjaMeRadhe";
 
@@ -20,9 +21,10 @@ export default function MenaxhoStafin() {
   const lokali = lokaliIm.data?.lokali;
   const eshtePronar = lokaliIm.data?.roli === "pronar";
   const stafi = useStafi(lokali?.id);
+  const hapet = useHapjaEPare([lokaliIm, stafi], [useKerkesatPerStaf(eshtePronar), useStafiPaLlogari(eshtePronar)]);
   const ndrysho = useNdryshoAnetarin(lokali?.id ?? "");
 
-  if (!lokali || !stafi.data) {
+  if (hapet || !lokali || !stafi.data) {
     return <EkraniINgarkimit pyetjet={[lokaliIm, stafi]} mungon={lokaliIm.isSuccess && !lokali} />;
   }
 

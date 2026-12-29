@@ -22,6 +22,7 @@ import { GabimiIFormes } from "../../../components/KornizaAuth";
 import RedaktoriIOrarit, { orariEshteIVlefshem } from "../../../components/RedaktoriIOrarit";
 import ZgjedhesiIDites from "../../../components/ZgjedhesiIDites";
 import { useStilet, useTema } from "../../../context/TemaContext";
+import { useHapjaEPare } from "../../../hooks/useHapjaEPare";
 import { dataISO, ditetEArdhshme, formatoDaten, ngaISO, shtoDite } from "../../../lib/datat";
 import type { IntervaliIOrarit, Pushimi } from "../../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../../theme";
@@ -42,8 +43,11 @@ export default function EkraniIOraritTeBerberit() {
   const orariILokalit = useOrari(lokaliId);
   const stafi = useStafi(lokaliId);
   const berberi = stafi.data?.find((a) => a.profili_id === id);
+  const [kufijt] = useState(() => ({ nga: new Date().toISOString(), deri: new Date(Date.now() + 365 * 86_400_000).toISOString() }));
+  const pushimet = usePushimet(lokaliId, kufijt.nga, kufijt.deri, id);
+  const hapet = useHapjaEPare([lokaliIm, orariIBerberit, orariILokalit], [stafi, pushimet]);
 
-  if (!lokaliId || !orariIBerberit.data || !orariILokalit.data) {
+  if (hapet || !lokaliId || !orariIBerberit.data || !orariILokalit.data) {
     return <EkraniINgarkimit pyetjet={[lokaliIm, orariIBerberit, orariILokalit]} mungon={lokaliIm.isSuccess && !lokaliId} />;
   }
 
@@ -57,7 +61,7 @@ export default function EkraniIOraritTeBerberit() {
         fillestar={orariIBerberit.data}
         orariILokalit={orariILokalit.data}
       />
-      <SeksioniIPushimeve lokaliId={lokaliId} profiliId={id} />
+      <SeksioniIPushimeve lokaliId={lokaliId} profiliId={id} pushimet={pushimet} />
     </ScrollView>
     </ZonaMeTastiere>
   );
@@ -105,13 +109,19 @@ function SeksioniIOrarit({ lokaliId, profiliId, fillestar, orariILokalit }: Seks
   );
 }
 
-function SeksioniIPushimeve({ lokaliId, profiliId }: { lokaliId: string; profiliId: string }) {
+function SeksioniIPushimeve({
+  lokaliId,
+  profiliId,
+  pushimet,
+}: {
+  lokaliId: string;
+  profiliId: string;
+  pushimet: ReturnType<typeof usePushimet>;
+}) {
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
   const sot = useSot();
   const ditet = useMemo(() => ditetEArdhshme(90, ngaISO(sot)), [sot]);
-  const [kufijt] = useState(() => ({ nga: new Date().toISOString(), deri: new Date(Date.now() + 365 * 86_400_000).toISOString() }));
-  const pushimet = usePushimet(lokaliId, kufijt.nga, kufijt.deri, profiliId);
   const shto = useShtoPushim(lokaliId);
   const fshi = useFshiPushim();
 
