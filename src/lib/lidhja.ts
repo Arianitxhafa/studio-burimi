@@ -24,6 +24,16 @@ export function eshteOnline(): boolean {
   return onlineManager.isOnline();
 }
 
+// Pyet telefonin tani, pa pritur njoftimin e tij: për butonin "Provo përsëri".
+export async function kontrolloLidhjen(): Promise<boolean> {
+  try {
+    onlineManager.setOnline(kaInternet(await Network.getNetworkStateAsync()));
+  } catch {
+    // Pa përgjigje mbetet gjendja e fundit e njohur.
+  }
+  return eshteOnline();
+}
+
 // Për ekranet: rifreskohet sa herë ndryshon lidhja.
 export function useEshteOnline(): boolean {
   return useSyncExternalStore(

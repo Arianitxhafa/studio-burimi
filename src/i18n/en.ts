@@ -945,7 +945,10 @@ export const en: Perkthimet = {
   offline: {
     titulli: "You're offline",
     mesazhi: "Connect to Wi-Fi or mobile data and try again.",
-    neRregull: "OK",
+    endePa: "Still no internet. Check your connection and try again.",
+    uKthye: "You're back online",
+    uKthyeMesazhi: "Tap “Try again” to finish.",
+    provoPerseri: "Try again",
     shiriti: "No internet · showing saved data",
     duhetInterneti:
       "You're offline. Connect to Wi-Fi or mobile data and try again.",

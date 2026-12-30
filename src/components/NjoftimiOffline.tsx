@@ -1,10 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BackHandler, Platform, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FullWindowOverlay } from "react-native-screens";
 import { useStilet } from "../context/TemaContext";
-import { mbyllLajminOffline, useLajmiOffline } from "../lib/lajmiOffline";
+import { mbyllLajminOffline, perseritVeprimin, useLajmiOffline } from "../lib/lajmiOffline";
+import { kontrolloLidhjen, useEshteOnline } from "../lib/lidhja";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import Butoni from "./Butoni";
 import Ikona, { ikonat } from "./Ikona";
@@ -19,9 +20,27 @@ export default function NjoftimiOffline() {
   return Platform.OS === "ios" ? <FullWindowOverlay>{permbajtja}</FullWindowOverlay> : permbajtja;
 }
 
+// Sa zgjat së paku kontrolli i lidhjes, që prekja të ketë përgjigje të dukshme.
+const KONTROLLI_MS = 600;
+
+// "Provo përsëri" kontrollon lidhjen dhe e kryen vetë veprimin që dështoi, pa e nisur nga fillimi.
 function Karta() {
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
+  const online = useEshteOnline();
+  const [kontrollon, setKontrollon] = useState(false);
+  const [endePa, setEndePa] = useState(false);
+
+  async function provo() {
+    setKontrollon(true);
+    const [kaLidhje] = await Promise.all([
+      kontrolloLidhjen(),
+      new Promise((vazhdo) => setTimeout(vazhdo, online ? 0 : KONTROLLI_MS)),
+    ]);
+    setKontrollon(false);
+    if (kaLidhje) perseritVeprimin();
+    else setEndePa(true);
+  }
 
   // Butoni "prapa" i Android-it mbyll kartën, jo faqen poshtë saj.
   useEffect(() => {
@@ -36,12 +55,22 @@ function Karta() {
   return (
     <View style={styles.mbulesa} accessibilityViewIsModal>
       <View style={styles.karta} accessibilityRole="alert" accessibilityLiveRegion="assertive">
-        <View style={styles.rrethi}>
-          <Ikona emri={ikonat.gabim} madhesia={26} ngjyra="#FFFFFF" />
+        <View style={[styles.rrethi, online && styles.rrethiOnline]}>
+          <Ikona emri={online ? ikonat.konfirmo : ikonat.gabim} madhesia={26} ngjyra="#FFFFFF" />
         </View>
-        <Text style={styles.titulli}>{t("offline.titulli")}</Text>
-        <Text style={styles.mesazhi}>{t("offline.mesazhi")}</Text>
-        <Butoni titulli={t("offline.neRregull")} onPress={mbyllLajminOffline} style={styles.butoni} />
+        <Text style={styles.titulli}>{t(online ? "offline.uKthye" : "offline.titulli")}</Text>
+        <Text style={styles.mesazhi}>
+          {t(online ? "offline.uKthyeMesazhi" : endePa ? "offline.endePa" : "offline.mesazhi")}
+        </Text>
+        <View style={styles.butonat}>
+          <Butoni
+            titulli={t("offline.provoPerseri")}
+            ikona={ikonat.kthe}
+            ngarkohet={kontrollon}
+            onPress={() => void provo()}
+          />
+          <Butoni titulli={t("pergjithshme.mbyll")} varianti="dytesor" onPress={mbyllLajminOffline} />
+        </View>
       </View>
     </View>
   );
@@ -112,8 +141,12 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       textAlign: "center",
       marginBottom: hapesira.xl,
     },
-    butoni: {
+    rrethiOnline: {
+      backgroundColor: "#1E7D3C",
+    },
+    butonat: {
       alignSelf: "stretch",
+      gap: hapesira.sm,
     },
     shiriti: {
       position: "absolute",

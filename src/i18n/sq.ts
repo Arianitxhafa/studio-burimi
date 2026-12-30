@@ -942,7 +942,10 @@ export const sq = {
   offline: {
     titulli: "Nuk ke internet",
     mesazhi: "Lidhu me WiFi ose të dhëna celulare dhe provo përsëri.",
-    neRregull: "Në rregull",
+    endePa: "Ende nuk ka internet. Kontrollo lidhjen dhe provo përsëri.",
+    uKthye: "Interneti u kthye",
+    uKthyeMesazhi: "Shtyp «Provo përsëri» për ta përfunduar.",
+    provoPerseri: "Provo përsëri",
     shiriti: "Pa internet · po shfaqen të dhënat e ruajtura",
     duhetInterneti:
       "Nuk ke internet. Lidhu me WiFi ose të dhëna celulare dhe provo përsëri.",
