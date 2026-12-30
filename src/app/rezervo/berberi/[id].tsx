@@ -3,7 +3,6 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -19,6 +18,7 @@ import EkraniINgarkimit from "../../../components/EkraniINgarkimit";
 import Ikona, { ikonat } from "../../../components/Ikona";
 import LogoStudio from "../../../components/LogoStudio";
 import ShiritiIBerberit from "../../../components/ShiritiIBerberit";
+import Ngarkimi from "../../../components/Ngarkimi";
 import { useStilet, useTema } from "../../../context/TemaContext";
 import { formatoCmimin, formatoCmiminESherbimit, formatoKohezgjatjen } from "../../../lib/formatimi";
 import { prekja } from "../../../lib/prekja";
@@ -116,7 +116,7 @@ export default function ProfiliIBerberit() {
         {!sherbimet.data && sherbimet.isError ? (
           <EkraniINgarkimit pyetjet={[sherbimet]} />
         ) : sherbimet.isPending ? (
-          <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
+          <Ngarkimi style={styles.ngarkimi} />
         ) : (
           <View style={styles.lista}>
             {aktive.map((s, i) => {

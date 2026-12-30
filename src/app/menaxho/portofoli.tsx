@@ -2,7 +2,6 @@ import { Image } from "expo-image";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   FlatList,
   Modal,
   Pressable,
@@ -31,6 +30,7 @@ import { prekja } from "../../lib/prekja";
 import type { FotoEPortofolit } from "../../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
 import ZonaMeTastiere from "../../components/ZonaMeTastiere";
+import Ngarkimi from "../../components/Ngarkimi";
 
 const KOLONAT = 3;
 
@@ -126,7 +126,7 @@ export default function Portofoli() {
           portofoli.isError || lokaliIm.isError || lokaliIm.data === null ? (
             <EkraniINgarkimit pyetjet={[lokaliIm, portofoli]} mungon={lokaliIm.data === null} />
           ) : portofoli.isPending ? (
-            <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
+            <Ngarkimi style={styles.ngarkimi} />
           ) : (
             <View style={styles.bosh}>
               <View style={styles.boshIkona}>

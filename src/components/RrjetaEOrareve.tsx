@@ -1,10 +1,11 @@
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useStilet, useTema } from "../context/TemaContext";
 import type { OraELire } from "../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import EkraniINgarkimit from "./EkraniINgarkimit";
 import Ikona, { ikonat } from "./Ikona";
+import Ngarkimi from "./Ngarkimi";
 
 type Props = {
   pyetja: {
@@ -27,7 +28,7 @@ export default function RrjetaEOrareve({ pyetja, zgjedhur, onZgjidh }: Props) {
   if (pyetja.isError && !oraret) return <EkraniINgarkimit pyetjet={[pyetja]} />;
 
   if (pyetja.isFetching && !oraret) {
-    return <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />;
+    return <Ngarkimi style={styles.ngarkimi} />;
   }
 
   if (!oraret || oraret.length === 0) {

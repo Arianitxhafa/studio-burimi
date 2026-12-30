@@ -1,10 +1,11 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useKartatEMia } from "../api/besnikeria";
 import Butoni from "../components/Butoni";
 import Ikona, { ikonat } from "../components/Ikona";
 import KartaEBesnikerise from "../components/KartaEBesnikerise";
+import Ngarkimi from "../components/Ngarkimi";
 import { useStilet, useTema } from "../context/TemaContext";
 import { hapesira, shkronjat, type Ngjyrat } from "../theme";
 
@@ -38,7 +39,7 @@ export default function KartatEMia() {
       )}
       ListEmptyComponent={
         kartat.isPending ? (
-          <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
+          <Ngarkimi style={styles.ngarkimi} />
         ) : kartat.isError ? (
           <View style={styles.bosh}>
             <Text style={styles.boshTeksti}>{t("pergjithshme.gabimPapritur")}</Text>

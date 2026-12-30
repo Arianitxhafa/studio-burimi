@@ -34,6 +34,7 @@ import ShiritiIBerberit from "../../components/ShiritiIBerberit";
 import { useAuth } from "../../context/AuthContext";
 import { FOTO_E_LOKALIT } from "../../lib/studio";
 import ZgjedhesiIDites from "../../components/ZgjedhesiIDites";
+import Ngarkimi from "../../components/Ngarkimi";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { ditetEArdhshme, formatoDaten, ngaISO } from "../../lib/datat";
 import { useSot } from "../../hooks/useSot";
@@ -398,7 +399,7 @@ export default function Sot() {
       )}
       ListEmptyComponent={
         terminet.isPending ? (
-          <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
+          <Ngarkimi style={styles.ngarkimi} />
         ) : terminet.isError ? (
           <View style={styles.bosh}>
             <Ikona

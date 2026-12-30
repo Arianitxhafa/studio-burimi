@@ -2,7 +2,6 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -28,6 +27,7 @@ import Ikona, { ikonat } from "../../components/Ikona";
 import { GabimiIFormes } from "../../components/KornizaAuth";
 import KalendariIMuajit from "../../components/KalendariIMuajit";
 import ShiritiIBerberit from "../../components/ShiritiIBerberit";
+import Ngarkimi from "../../components/Ngarkimi";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { formatoDaten, formatoDatenNeFjali, shtoDite } from "../../lib/datat";
 import { formatoCmimin, formatoKohezgjatjen } from "../../lib/formatimi";
@@ -327,7 +327,7 @@ export default function OrariIRezervimit() {
         ) : !oret.data && (oret.isError || sherbimet.isError) ? (
           <EkraniINgarkimit pyetjet={[sherbimet, oret]} />
         ) : oret.isPending ? (
-          <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
+          <Ngarkimi style={styles.ngarkimi} />
         ) : lista.length === 0 ? (
           <Animated.View style={styles.bosh}>
             <Ikona

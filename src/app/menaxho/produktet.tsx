@@ -1,7 +1,6 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   StyleSheet,
@@ -15,6 +14,7 @@ import Butoni from "../../components/Butoni";
 import FotoEProduktit from "../../components/FotoEProduktit";
 import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import Ikona, { ikonat } from "../../components/Ikona";
+import Ngarkimi from "../../components/Ngarkimi";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { formatoCmimin } from "../../lib/formatimi";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
@@ -84,7 +84,7 @@ export default function ProduktetEStudios() {
           !produktet.data && produktet.isError ? (
             <EkraniINgarkimit pyetjet={[produktet]} />
           ) : produktet.isPending ? (
-            <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
+            <Ngarkimi style={styles.ngarkimi} />
           ) : (
             <View style={styles.bosh}>
               <Ikona emri={ikonat.dhurate} madhesia={30} ngjyra={ngjyrat.ari} />

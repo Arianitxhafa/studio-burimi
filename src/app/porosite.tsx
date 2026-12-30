@@ -1,9 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { usePorositeEMia } from "../api/dyqani";
 import EkraniINgarkimit from "../components/EkraniINgarkimit";
 import Ikona, { ikonat } from "../components/Ikona";
 import KartaEPorosise from "../components/KartaEPorosise";
+import Ngarkimi from "../components/Ngarkimi";
 import { useStilet, useTema } from "../context/TemaContext";
 import { hapesira, type Ngjyrat } from "../theme";
 
@@ -30,7 +31,7 @@ export default function PorositeEMia() {
         !porosite.data && porosite.isError ? (
           <EkraniINgarkimit pyetjet={[porosite]} />
         ) : porosite.isPending ? (
-          <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
+          <Ngarkimi style={styles.ngarkimi} />
         ) : (
           <View style={styles.bosh}>
             <Ikona emri={ikonat.shenime} madhesia={30} ngjyra={ngjyrat.ari} />

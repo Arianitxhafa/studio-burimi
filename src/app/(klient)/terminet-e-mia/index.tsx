@@ -3,7 +3,6 @@ import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   RefreshControl,
@@ -32,6 +31,7 @@ import KartaSiIshte from "../../../components/KartaSiIshte";
 import LogoStudio from "../../../components/LogoStudio";
 import TerminiIRadhes from "../../../components/TerminiIRadhes";
 import Yjet from "../../../components/Yjet";
+import Ngarkimi from "../../../components/Ngarkimi";
 import Animated from "react-native-reanimated";
 import { useStilet, useTema } from "../../../context/TemaContext";
 import { formatoDaten, formatoDatenNeFjali } from "../../../lib/datat";
@@ -141,7 +141,7 @@ export default function TerminetEMia() {
         )}
         ListEmptyComponent={
           hapet || terminet.isPending ? (
-            <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
+            <Ngarkimi style={styles.ngarkimi} />
           ) : terminet.isError ? (
             <View style={styles.bosh}>
               <Ikona

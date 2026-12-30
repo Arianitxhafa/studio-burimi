@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { useSot } from "../../hooks/useSot";
 import { useAnalitika } from "../../api/biznesi";
@@ -8,6 +8,7 @@ import { useLokaliIm } from "../../api/lokalet";
 import Butoni from "../../components/Butoni";
 import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import { ikonat } from "../../components/Ikona";
+import Ngarkimi from "../../components/Ngarkimi";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
 import { dataISO, ngaISO, shtoDite } from "../../lib/datat";
@@ -26,7 +27,6 @@ function kufijtE(periudha: Periudha, sot: string): { nga: string; deri: string }
 
 export default function EkraniIAnalitikes() {
   const { t } = useTranslation();
-  const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const lokaliIm = useLokaliIm();
   const [periudha, setPeriudha] = useState<Periudha>("d7");
@@ -55,7 +55,7 @@ export default function EkraniIAnalitikes() {
       {lokaliIm.isError || lokaliIm.data === null ? (
         <EkraniINgarkimit pyetjet={[lokaliIm]} mungon={lokaliIm.data === null} />
       ) : analitika.isPending ? (
-        <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
+        <Ngarkimi style={styles.ngarkimi} />
       ) : analitika.isError || !analitika.data ? (
         <View style={styles.bosh}>
           <Text style={styles.boshTeksti}>{t("pergjithshme.gabimPapritur")}</Text>

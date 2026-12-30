@@ -1,9 +1,11 @@
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTema } from "../context/TemaContext";
+import { useEshteOnline } from "../lib/lidhja";
 import { hapesira } from "../theme";
 import Butoni from "./Butoni";
 import Ikona, { ikonat } from "./Ikona";
+import Ngarkimi from "./Ngarkimi";
 
 type Pyetja = { isError: boolean; isFetching: boolean; refetch: () => unknown };
 
@@ -19,12 +21,13 @@ type Props = {
 export default function EkraniINgarkimit({ pyetjet, mungon = false }: Props) {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
+  const online = useEshteOnline();
   const teDeshtuara = pyetjet.filter((p) => p.isError);
 
   if (teDeshtuara.length === 0 && !mungon) {
     return (
       <View style={[styles.ekrani, { backgroundColor: ngjyrat.sfondi }]}>
-        <ActivityIndicator color={ngjyrat.ari} />
+        <Ngarkimi />
       </View>
     );
   }
@@ -32,7 +35,7 @@ export default function EkraniINgarkimit({ pyetjet, mungon = false }: Props) {
   return (
     <View style={[styles.ekrani, { backgroundColor: ngjyrat.sfondi }]}>
       <Ikona emri={ikonat.gabim} madhesia={32} ngjyra={ngjyrat.tekstiDyte} />
-      <Text style={[styles.teksti, { color: ngjyrat.tekstiDyte }]}>{t("pergjithshme.gabimPapritur")}</Text>
+      <Text style={[styles.teksti, { color: ngjyrat.tekstiDyte }]}>{t(online ? "pergjithshme.gabimPapritur" : "offline.duhetInterneti")}</Text>
       <Butoni
         titulli={t("zbulo.provoPerseri")}
         varianti="dytesor"

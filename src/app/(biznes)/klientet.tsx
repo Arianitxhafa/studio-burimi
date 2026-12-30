@@ -2,7 +2,6 @@ import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   RefreshControl,
@@ -23,6 +22,7 @@ import Butoni from "../../components/Butoni";
 import KokaEBiznesit from "../../components/KokaEBiznesit";
 import Animated from "react-native-reanimated";
 import Ikona, { ikonat } from "../../components/Ikona";
+import Ngarkimi from "../../components/Ngarkimi";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { dataISO, formatoDaten } from "../../lib/datat";
 import { formatoCmimin } from "../../lib/formatimi";
@@ -121,7 +121,7 @@ export default function Klientet() {
         )}
         ListEmptyComponent={
           lokaliIm.isPending || klientet.isLoading ? (
-            <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
+            <Ngarkimi style={styles.ngarkimi} />
           ) : !lokaliIm.data ? (
             <View style={styles.bosh}>
               <Text style={styles.boshTeksti}>{t("sot.paLokal")}</Text>

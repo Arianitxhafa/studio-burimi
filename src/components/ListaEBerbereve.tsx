@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHapesiraETabeve } from "../hooks/useHapesiraETabeve";
@@ -10,6 +10,7 @@ import EkraniINgarkimit from "./EkraniINgarkimit";
 import Ikona, { ikonat } from "./Ikona";
 import LogoStudio from "./LogoStudio";
 import ShiritiIBerberit from "./ShiritiIBerberit";
+import Ngarkimi from "./Ngarkimi";
 import { useStilet, useTema } from "../context/TemaContext";
 import { useShtypja } from "../hooks/useShtypja";
 import { prekja } from "../lib/prekja";
@@ -69,7 +70,7 @@ export default function ListaEBerbereve({ meKartenEStudios = true, nenStatusBar 
       {!stafi.data && stafi.isError ? (
         <EkraniINgarkimit pyetjet={[stafi]} />
       ) : stafi.isPending ? (
-        <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
+        <Ngarkimi style={styles.ngarkimi} />
       ) : berberet.length === 0 ? (
         <Text style={styles.bosh}>{t("rezervimi.paBerbere")}</Text>
       ) : (

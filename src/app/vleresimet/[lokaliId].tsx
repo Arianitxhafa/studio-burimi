@@ -1,7 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   FlatList,
   RefreshControl,
   StyleSheet,
@@ -26,6 +25,7 @@ import Yjet from "../../components/Yjet";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { hapesira, shkronjat, type Ngjyrat } from "../../theme";
 import ZonaMeTastiere from "../../components/ZonaMeTastiere";
+import Ngarkimi from "../../components/Ngarkimi";
 
 // E përbashkët për klientin dhe stafin; pronari i lokalit mund të përgjigjet.
 export default function Vleresimet() {
@@ -96,7 +96,7 @@ export default function Vleresimet() {
       }}
       ListFooterComponent={
         vleresimet.isFetchingNextPage ? (
-          <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
+          <Ngarkimi style={styles.ngarkimi} />
         ) : ngaGoogle.length > 0 ? (
           <View style={{ marginTop: hapesira.xxl }}>
             <VleresimetNgaGoogle vleresimet={ngaGoogle} />
@@ -105,7 +105,7 @@ export default function Vleresimet() {
       }
       ListEmptyComponent={
         vleresimet.isPending ? (
-          <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
+          <Ngarkimi style={styles.ngarkimi} />
         ) : vleresimet.isError ? (
           <View style={styles.bosh}>
             <Text style={styles.boshTeksti}>
