@@ -2,18 +2,18 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useStilet } from "../context/TemaContext";
-import { useEshteOnline } from "../lib/lidhja";
-import { hapesira, shkronjat, type Ngjyrat } from "../theme";
+import { useLajmiOffline } from "../lib/lajmiOffline";
+import { hapesira, shkronjat } from "../theme";
 import Ikona, { ikonat } from "./Ikona";
 
-// Shirit i palëvizshëm sipër kur telefoni s'ka internet: aplikacioni tregon të dhënat e ruajta,
-// por rezervimi, porosia dhe ndryshimet presin derisa të kthehet lidhja.
+// Shirit sipër për pak sekonda kur telefoni s'ka internet: aplikacioni tregon të dhënat e ruajtura.
+// Del përsëri kur provohet diçka që do internet (rezervim, porosi, ndryshim).
 export default function ShiritiOffline() {
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
-  const online = useEshteOnline();
-  if (online) return null;
+  const lajmi = useLajmiOffline();
+  if (!lajmi) return null;
 
   return (
     <View
@@ -25,14 +25,14 @@ export default function ShiritiOffline() {
       <View style={styles.rreshti}>
         <Ikona emri={ikonat.gabim} madhesia={14} ngjyra="#FFFFFF" />
         <Text style={styles.teksti} numberOfLines={2}>
-          {t("offline.shiriti")}
+          {t(lajmi === "veprim" ? "offline.duhetInterneti" : "offline.shiriti")}
         </Text>
       </View>
     </View>
   );
 }
 
-const krijoStilet = (ngjyrat: Ngjyrat) =>
+const krijoStilet = () =>
   StyleSheet.create({
     shiriti: {
       position: "absolute",
@@ -40,7 +40,8 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       left: 0,
       right: 0,
       zIndex: 1000,
-      backgroundColor: ngjyrat.rrezik,
+      // E njëjta në të dy pamjet: "rrezik" i pamjes së errët është shumë i çelët për tekst të bardhë.
+      backgroundColor: "#C8232B",
       paddingBottom: 6,
       paddingHorizontal: hapesira.lg,
     },

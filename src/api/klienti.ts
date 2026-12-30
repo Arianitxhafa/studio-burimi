@@ -1,12 +1,15 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
-import { QueryClient } from "@tanstack/react-query";
+import { MutationCache, QueryClient } from "@tanstack/react-query";
 import "../lib/lidhja";
+import { kujtoOffline } from "../lib/lajmiOffline";
 
 // Sa kohë ruhen të dhënat në telefon për t'u shfaqur pa internet.
 export const MOSHA_E_CACHE = 24 * 60 * 60 * 1000;
 
 export const klientiIQuery = new QueryClient({
+  // Pa internet çdo veprim i dështuar e nxjerr përsëri shiritin me arsyen.
+  mutationCache: new MutationCache({ onError: () => kujtoOffline() }),
   defaultOptions: {
     queries: {
       // Të dhënat konsiderohen të freskëta për 1 minutë; pastaj rifreskohen në sfond.
