@@ -866,6 +866,7 @@ export const en: Perkthimet = {
     cmimiRrites: "Price ↑",
     cmimiZbrites: "Price ↓",
     asnjePerputhet: "No products match your search.",
+    kategoriaBosh: "No products in this category yet.",
     bosh: "The studio hasn't added any products yet. Check back soon!",
     shporta: "Cart",
     shikoShporten: "View cart",

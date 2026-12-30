@@ -863,6 +863,7 @@ export const sq = {
     cmimiRrites: "Çmimi ↑",
     cmimiZbrites: "Çmimi ↓",
     asnjePerputhet: "Asnjë produkt nuk përputhet me kërkimin.",
+    kategoriaBosh: "Ende s'ka produkte në këtë kategori.",
     bosh: "Studio s'ka shtuar ende produkte. Kthehu së shpejti!",
     shporta: "Shporta",
     shikoShporten: "Shiko shportën",

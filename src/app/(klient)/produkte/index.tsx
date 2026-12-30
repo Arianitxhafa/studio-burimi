@@ -2,7 +2,6 @@ import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   ScrollView,
@@ -23,6 +22,7 @@ import {
 import FotoEProduktit from "../../../components/FotoEProduktit";
 import EkraniINgarkimit from "../../../components/EkraniINgarkimit";
 import Ikona, { ikonat } from "../../../components/Ikona";
+import Ngarkimi from "../../../components/Ngarkimi";
 import { useShporta } from "../../../context/ShportaContext";
 import { useStilet, useTema } from "../../../context/TemaContext";
 import { useShtypja } from "../../../hooks/useShtypja";
@@ -176,13 +176,14 @@ export default function Produktet() {
           !produktet.data && produktet.isError ? (
             <EkraniINgarkimit pyetjet={[produktet]} />
           ) : produktet.isPending ? (
-            <ActivityIndicator color={ngjyrat.ari} style={styles.ngarkimi} />
+            <Ngarkimi style={styles.ngarkimi} />
           ) : (
             <View style={styles.bosh}>
               <Ikona emri={ikonat.dhurate} madhesia={30} ngjyra={ngjyrat.ari} />
               <Text style={styles.boshTeksti}>
                 {(produktet.data ?? []).some((p) => p.aktiv)
-                  ? t("dyqani.asnjePerputhet")
+                  ? // Pa kërkim, bosh është vetëm kategoria: "nuk përputhet me kërkimin" ngatërronte.
+                    t(kerkimi.trim() ? "dyqani.asnjePerputhet" : "dyqani.kategoriaBosh")
                   : t("dyqani.bosh")}
               </Text>
             </View>
