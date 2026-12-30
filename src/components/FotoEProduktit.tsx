@@ -1,4 +1,3 @@
-import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
 import type { Produkti } from "../api/dyqani";
 import { useTema } from "../context/TemaContext";
@@ -15,7 +14,7 @@ type Props = {
 };
 
 // Fotoja e një produkti, e vendosur brenda kutisë së ekranit: ajo e ngarkuar nga pronari, përndryshe
-// shishja Gabri me sfond të bardhë, përndryshe një ikonë.
+// shishja Gabri me sfond të bardhë, përndryshe një ikonë. Ikona del edhe kur fotoja s'ngarkohet.
 export default function FotoEProduktit({
   produkti,
   uri,
@@ -26,9 +25,19 @@ export default function FotoEProduktit({
   const eNgarkuar = uri ?? produkti?.foto_url;
   const shishja = produkti ? shishjaEProduktit(produkti.emri) : null;
 
+  const ikonaRezerve = (
+    <Ikona
+      emri={ikona}
+      madhesia={madhesiaEIkones}
+      ngjyra={ngjyrat.tekstiZbehte}
+    />
+  );
+
   if (eNgarkuar) {
     return (
-      <Image
+      <FotoMeRiprovim
+        key={eNgarkuar}
+        rezerva={ikonaRezerve}
         source={{ uri: eNgarkuar }}
         style={styles.foto}
         contentFit="contain"
@@ -39,17 +48,16 @@ export default function FotoEProduktit({
   if (shishja) {
     return (
       <View style={styles.sfondiIBardhe}>
-        <FotoMeRiprovim source={shishja} style={styles.shishja} contentFit="contain" />
+        <FotoMeRiprovim
+          source={shishja}
+          style={styles.shishja}
+          contentFit="contain"
+          rezerva={ikonaRezerve}
+        />
       </View>
     );
   }
-  return (
-    <Ikona
-      emri={ikona}
-      madhesia={madhesiaEIkones}
-      ngjyra={ngjyrat.tekstiZbehte}
-    />
-  );
+  return ikonaRezerve;
 }
 
 const styles = StyleSheet.create({
