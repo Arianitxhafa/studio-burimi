@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Session } from "@supabase/supabase-js";
 import {
   createContext,
@@ -7,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useEshteOnline } from "../lib/lidhja";
 import { supabase } from "../lib/supabase";
 import { emriNgaLlogaria } from "../lib/pergjigjaEHyrjes";
 import { cregjistroNjoftimetPush } from "../lib/njoftimetPush";
@@ -41,12 +43,27 @@ type VleraKontekstit = {
 
 const AuthContext = createContext<VleraKontekstit | null>(null);
 
+// Profili i fundit i njohur ruhet në telefon: pa internet aplikacioni hapet menjëherë, në vend që të
+// presë te ekrani i nisjes një përgjigje që s'vjen.
+const CELESI_I_PROFILIT = "studioburimi.profili";
+const PRITJA_E_PROFILIT_MS = 4000;
+
+async function lexoProfilinERuajtur(id: string): Promise<Profili | null> {
+  try {
+    const iRuajtur = JSON.parse((await AsyncStorage.getItem(CELESI_I_PROFILIT)) ?? "null") as Profili | null;
+    return iRuajtur?.id === id ? iRuajtur : null;
+  } catch {
+    return null;
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [sesioni, setSesioni] = useState<Session | null>(null);
   const [ngarkohet, setNgarkohet] = useState(true);
   const [profili, setProfili] = useState<Profili | null>(null);
   const [rifreskimi, setRifreskimi] = useState(0);
   const [profiliIdINgarkuar, setProfiliIdINgarkuar] = useState<string | null>(null);
+  const online = useEshteOnline();
 
   useEffect(() => {
     supabase.auth
@@ -67,11 +84,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!perdoruesiId) return;
     let aktiv = true;
+    let uPergjigj = false;
+    const hapMeTeRuajturin = async () => {
+      const iRuajtur = await lexoProfilinERuajtur(perdoruesiId);
+      if (!aktiv || uPergjigj) return;
+      if (iRuajtur) setProfili((p) => (p?.id === perdoruesiId ? p : iRuajtur));
+      setProfiliIdINgarkuar(perdoruesiId);
+    };
+    // Kur kthehet lidhja, efekti niset sërish dhe merr profilin nga serveri.
+    if (!online) {
+      void hapMeTeRuajturin();
+      return () => {
+        aktiv = false;
+      };
+    }
+    // Lidhje shumë e dobët (ose WiFi pa internet): nuk pritet pa fund.
+    const pritja = setTimeout(() => void hapMeTeRuajturin(), PRITJA_E_PROFILIT_MS);
     void (async () => {
       // "*": para migrimit të aprovimit kolona "statusi" mungon dhe del null.
       const pergjigja = await supabase.from("profilet").select("*").eq("id", perdoruesiId).maybeSingle<Profili>();
       if (!aktiv) return;
+      uPergjigj = true;
+      clearTimeout(pritja);
       const iMarri = pergjigja.data;
+      if (!iMarri && pergjigja.error) {
+        uPergjigj = false;
+        await hapMeTeRuajturin();
+        return;
+      }
       if (iMarri) {
         // Hyrja e parë me Google: trigger-i e krijon profilin pa emër, ndaj merret ai i llogarisë Google.
         const emriMungon = !iMarri.emri && emriILlogarise !== "";
@@ -85,8 +125,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })();
     return () => {
       aktiv = false;
+      clearTimeout(pritja);
     };
-  }, [perdoruesiId, emriILlogarise, rifreskimi]);
+  }, [perdoruesiId, emriILlogarise, rifreskimi, online]);
+
+  // Ruhet sa herë ndryshon (nga serveri ose nga "Të dhënat e mia").
+  useEffect(() => {
+    if (profili) AsyncStorage.setItem(CELESI_I_PROFILIT, JSON.stringify(profili)).catch(() => {});
+  }, [profili]);
 
   // Profili i një përdoruesi të mëparshëm nuk shfaqet pas daljes ose ndërrimit të llogarisë.
   const profiliAktual = profili?.id === perdoruesiId ? profili : null;
@@ -115,6 +161,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const { error: ndalet } = await supabase.auth.getSession();
           if (ndalet) throw ndalet;
         }
+        setProfili(null);
+        await AsyncStorage.removeItem(CELESI_I_PROFILIT).catch(() => {});
       },
       fshijLlogarine: async () => {
         const id = sesioni?.user.id;
@@ -128,6 +176,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (error) throw error;
         // Llogaria s'ekziston më në server: sesioni pastrohet vetëm në këtë telefon.
         await supabase.auth.signOut({ scope: "local" });
+        setProfili(null);
+        await AsyncStorage.removeItem(CELESI_I_PROFILIT).catch(() => {});
       },
       ruajProfilin: async ({ emri, telefoni }) => {
         if (!sesioni) throw new Error("Pa sesion");
