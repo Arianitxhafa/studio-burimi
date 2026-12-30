@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useStilet, useTema } from "../context/TemaContext";
+import { useEshteOnline } from "../lib/lidhja";
 import type { OraELire } from "../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import EkraniINgarkimit from "./EkraniINgarkimit";
@@ -20,6 +21,7 @@ type Props = {
 
 export default function RrjetaEOrareve({ pyetja, zgjedhur, onZgjidh }: Props) {
   const oraret = pyetja.data;
+  const online = useEshteOnline();
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
@@ -27,7 +29,8 @@ export default function RrjetaEOrareve({ pyetja, zgjedhur, onZgjidh }: Props) {
   // Dështimi nuk është "s'ka orare": tregohet gabimi me "Provo përsëri".
   if (pyetja.isError && !oraret) return <EkraniINgarkimit pyetjet={[pyetja]} />;
 
-  if (pyetja.isFetching && !oraret) {
+  // Pa internet kërkesa pret: orët nuk dihen ende, ndaj nuk thuhet "s'ka orare".
+  if ((pyetja.isFetching || !online) && !oraret) {
     return <Ngarkimi style={styles.ngarkimi} />;
   }
 
