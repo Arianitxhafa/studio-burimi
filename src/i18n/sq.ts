@@ -940,6 +940,9 @@ export const sq = {
       "Këtu të vijnë konfirmimet e termineve dhe porosive, si dhe kodi kur harron fjalëkalimin. Nuk e sheh askush tjetër.",
   },
   offline: {
+    titulli: "Nuk ke internet",
+    mesazhi: "Lidhu me WiFi ose të dhëna celulare dhe provo përsëri.",
+    neRregull: "Në rregull",
     shiriti: "Pa internet · po shfaqen të dhënat e ruajtura",
     duhetInterneti:
       "Nuk ke internet. Lidhu me WiFi ose të dhëna celulare dhe provo përsëri.",

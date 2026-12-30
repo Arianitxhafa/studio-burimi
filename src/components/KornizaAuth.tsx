@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Keyboard, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useStilet, useTema } from "../context/TemaContext";
@@ -6,6 +7,8 @@ import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import Ikona, { ikonat } from "./Ikona";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
+import { kujtoOffline } from "../lib/lajmiOffline";
+import { useEshteOnline } from "../lib/lidhja";
 import { FOTO_E_LOKALIT } from "../lib/studio";
 import { ButoniKthehu } from "./ButoniKthehu";
 import { useKthimiNeAndroid } from "../lib/kthimiNeAndroid";
@@ -120,10 +123,25 @@ export default function KornizaAuth({
   );
 }
 
+// Kur shkaku është interneti, arsyen e thotë vetëm karta në mes të ekranit (NjoftimiOffline), që të
+// mos dalin dy mesazhe njëherësh. Fshehja mban mend gabimin edhe pasi kthehet lidhja.
 export function GabimiIFormes({ mesazhi }: { mesazhi: string | null }) {
+  const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
-  if (!mesazhi) return null;
+  const online = useEshteOnline();
+  const [ngaInterneti, setNgaInterneti] = useState<string | null>(null);
+  const paInternet =
+    mesazhi === t("offline.duhetInterneti") ||
+    (!online && mesazhi === t("pergjithshme.gabimPapritur"));
+  if (paInternet && ngaInterneti !== mesazhi) setNgaInterneti(mesazhi);
+  if (!mesazhi && ngaInterneti) setNgaInterneti(null);
+
+  useEffect(() => {
+    if (paInternet) kujtoOffline();
+  }, [paInternet]);
+
+  if (!mesazhi || paInternet || ngaInterneti === mesazhi) return null;
 
   return (
     <View accessibilityRole="alert" style={styles.gabimi}>

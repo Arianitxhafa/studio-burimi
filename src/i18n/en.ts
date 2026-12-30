@@ -943,6 +943,9 @@ export const en: Perkthimet = {
       "Booking and order confirmations come here, plus the code if you forget your password. No one else sees it.",
   },
   offline: {
+    titulli: "You're offline",
+    mesazhi: "Connect to Wi-Fi or mobile data and try again.",
+    neRregull: "OK",
     shiriti: "No internet · showing saved data",
     duhetInterneti:
       "You're offline. Connect to Wi-Fi or mobile data and try again.",

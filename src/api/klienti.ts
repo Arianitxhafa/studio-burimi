@@ -8,7 +8,7 @@ import { kujtoOffline } from "../lib/lajmiOffline";
 export const MOSHA_E_CACHE = 24 * 60 * 60 * 1000;
 
 export const klientiIQuery = new QueryClient({
-  // Pa internet çdo veprim i dështuar e nxjerr përsëri shiritin me arsyen.
+  // Pa internet çdo veprim i dështuar e nxjerr kartën me arsyen.
   mutationCache: new MutationCache({ onError: () => kujtoOffline() }),
   defaultOptions: {
     queries: {

@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 import { klientiIQuery, MOSHA_E_CACHE, ruajtesiICache } from "../api/klienti";
 import { useLokaliIm } from "../api/lokalet";
 import { kthimiPaXham, paTurbullim } from "../components/ButoniKthehu";
-import ShiritiOffline from "../components/ShiritiOffline";
+import NjoftimiOffline from "../components/NjoftimiOffline";
 import { AuthProvider, useAuth } from "../context/AuthContext";
 import { useDitaERe } from "../hooks/useDitaERe";
 import { useEmratAnglisht } from "../hooks/useEmratAnglisht";
@@ -255,7 +255,7 @@ function Navigimi() {
         <Stack.Screen name="privatesia" options={{ title: t("privatesia.titulli") }} />
       </Stack>
       {/* Pas Stack-ut, që të dalë mbi çdo ekran. */}
-      <ShiritiOffline />
+      <NjoftimiOffline />
     </>
   );
 }

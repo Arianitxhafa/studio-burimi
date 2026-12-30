@@ -1,10 +1,11 @@
 import { onlineManager } from "@tanstack/react-query";
-import { AppState, Platform } from "react-native";
+import { AppState, Keyboard, Platform } from "react-native";
 import { useSyncExternalStore } from "react";
 import { eshteOnline } from "./lidhja";
 
-// Shiriti "Pa internet" del për pak kohë, që të mos e mbulojë faqen gjatë gjithë kohës:
-// "lajm" kur humbet lidhja ose hapet aplikacioni, "veprim" kur diçka që do internet nuk u krye.
+// Pa internet del gjithmonë vetëm një mesazh:
+// "lajm" kur humbet lidhja ose hapet aplikacioni: shirit sipër për pak sekonda;
+// "veprim" kur diçka që do internet nuk u krye: karta në mes, derisa të mbyllet ose të kthehet lidhja.
 export type LajmiOffline = "lajm" | "veprim" | null;
 
 const KOHA_MS = 5000;
@@ -14,7 +15,7 @@ const degjuesit = new Set<() => void>();
 
 function vendos(iRi: LajmiOffline) {
   if (mbyllja) clearTimeout(mbyllja);
-  mbyllja = iRi ? setTimeout(() => vendos(null), KOHA_MS) : null;
+  mbyllja = iRi === "lajm" ? setTimeout(() => vendos(null), KOHA_MS) : null;
   if (iRi === lajmi) return;
   lajmi = iRi;
   degjuesit.forEach((degjo) => degjo());
@@ -22,14 +23,20 @@ function vendos(iRi: LajmiOffline) {
 
 // Thirret kur një veprim dështon; me internet nuk bën asgjë.
 export function kujtoOffline() {
-  if (!eshteOnline()) vendos("veprim");
+  if (eshteOnline()) return;
+  Keyboard.dismiss();
+  vendos("veprim");
+}
+
+export function mbyllLajminOffline() {
+  vendos(null);
 }
 
 // Në server (faqet e web-it) s'ka lidhje për të dëgjuar.
 if (Platform.OS !== "web" || typeof window !== "undefined") {
   onlineManager.subscribe((online) => vendos(online ? null : "lajm"));
   AppState.addEventListener("change", (gjendja) => {
-    if (gjendja === "active" && !eshteOnline()) vendos("lajm");
+    if (gjendja === "active" && !eshteOnline() && lajmi === null) vendos("lajm");
   });
 }
 
