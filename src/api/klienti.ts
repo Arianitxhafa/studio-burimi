@@ -10,11 +10,14 @@ export const MOSHA_E_CACHE = 24 * 60 * 60 * 1000;
 export const klientiIQuery = new QueryClient({
   // Pa internet çdo veprim i dështuar e nxjerr kartën me arsyen dhe "Provo përsëri".
   mutationCache: new MutationCache({ 
-    onError: (_gabimi, teDhenat, _rezultati, veprimi) =>
+    onError: (_gabimi, teDhenat, _rezultati, veprimi) => {
+      // Rezervimi ruhet në telefon dhe dërgohet vetë: s'ka çfarë të përsërisë klienti.
+      if (veprimi.meta?.ruhetPaInternet) return;
       kujtoOffline(() => {
         // Gabimin e ri e trajton përsëri onError.
         veprimi.execute(teDhenat).catch(() => {});
-      }),
+      });
+    },
   }),
   defaultOptions: {
     queries: {

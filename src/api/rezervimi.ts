@@ -77,6 +77,7 @@ export type RezervimiMeSherbime = {
 export function useRezervoMeSherbime() {
   const klienti = useQueryClient();
   return useMutation({
+    meta: { ruhetPaInternet: true },
     mutationFn: async (r: RezervimiMeSherbime) => {
       const { data, error } = await supabase.rpc("rezervo_me_sherbime", {
         p_berberi_id: r.berberiId,

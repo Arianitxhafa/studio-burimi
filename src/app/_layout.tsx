@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { klientiIQuery, MOSHA_E_CACHE, ruajtesiICache } from "../api/klienti";
 import { useLokaliIm } from "../api/lokalet";
 import { kthimiPaXham, paTurbullim } from "../components/ButoniKthehu";
+import DerguesiIRezervimeve from "../components/DerguesiIRezervimeve";
 import NjoftimiOffline from "../components/NjoftimiOffline";
 import { AuthProvider, useAuth } from "../context/AuthContext";
 import { useDitaERe } from "../hooks/useDitaERe";
@@ -256,6 +257,7 @@ function Navigimi() {
       </Stack>
       {/* Pas Stack-ut, që të dalë mbi çdo ekran. */}
       <NjoftimiOffline />
+      {modi === "klient" ? <DerguesiIRezervimeve /> : null}
     </>
   );
 }

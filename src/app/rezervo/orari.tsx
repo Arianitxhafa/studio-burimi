@@ -11,6 +11,7 @@ import {
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSot } from "../../hooks/useSot";
+import { useTani } from "../../hooks/useTani";
 import { useHapjaEPare } from "../../hooks/useHapjaEPare";
 import { useLokali } from "../../api/lokalet";
 import {
@@ -19,8 +20,9 @@ import {
   useTotaliIRezervimit,
   type OraEBerberit,
 } from "../../api/rezervimi";
+import { hiqTeRefuzuarat, ruajNePritje, useRezervimetNePritje } from "../../api/rezervimetNePritje";
 import { useSherbimet } from "../../api/sherbimet";
-import { eRefuzoiServeri, mesazhiIGabimitTeRezervimit, useTerminetEMia } from "../../api/terminet";
+import { mesazhiIGabimitTeRezervimit, useTerminetEMia } from "../../api/terminet";
 import Butoni from "../../components/Butoni";
 import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import Ikona, { ikonat } from "../../components/Ikona";
@@ -28,10 +30,13 @@ import { GabimiIFormes } from "../../components/KornizaAuth";
 import KalendariIMuajit from "../../components/KalendariIMuajit";
 import ShiritiIBerberit from "../../components/ShiritiIBerberit";
 import Ngarkimi from "../../components/Ngarkimi";
+import { useAuth } from "../../context/AuthContext";
 import { useStilet, useTema } from "../../context/TemaContext";
 import { formatoDaten, formatoDatenNeFjali, shtoDite } from "../../lib/datat";
 import { formatoCmimin, formatoKohezgjatjen } from "../../lib/formatimi";
+import { eshteOnline, kontrolloLidhjen, useEshteOnline } from "../../lib/lidhja";
 import { prekja } from "../../lib/prekja";
+import { eshteRefuzim, eshteVone, KALOI, nePritjeNeDite } from "../../lib/radhaERezervimeve";
 import { STUDIO_ID } from "../../lib/studio";
 import { rezervimiNeDite } from "../../lib/vizitat";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
@@ -95,10 +100,22 @@ export default function OrariIRezervimit() {
   const teMiat = useTerminetEMia();
   const hapet = useHapjaEPare([sherbimet, oret], [teMiat]);
   const terminiIDites = rezervimiNeDite(teMiat.data, data);
+  const perdoruesiId = useAuth().sesioni?.user.id;
+  // Edhe rezervimi që pret internetin e zë ditën: serveri do ta pranonte vetëm njërin.
+  const radha = useRezervimetNePritje(perdoruesiId);
+  const nePritje = nePritjeNeDite(radha, data);
+  const refuzimi = radha.find((r) => r.data === data)?.refuzimi ?? null;
+  const oraEZene = terminiIDites?.ora_lokale ?? nePritje?.ora;
+  const online = useEshteOnline();
+  const tani = useTani();
+  // Pa internet orët janë ato të ruajturat: ato që kanë kaluar ndërkohë s'janë më të lira.
+  const lista = (oret.data ?? []).map((o) =>
+    !online && o.statusi === "e_lire" && eshteVone(o.fillon_me, tani) ? { ...o, statusi: "kaluar" as const } : o,
+  );
   const ora =
     oraEZgjedhur ??
-    (oraNgaAsistenti && !terminiIDites
-      ? ((oret.data ?? []).find(
+    (oraNgaAsistenti && !oraEZene
+      ? (lista.find(
           (o) => o.ora === oraNgaAsistenti && o.statusi === "e_lire",
         ) ?? null)
       : null);
@@ -108,8 +125,17 @@ export default function OrariIRezervimit() {
     totaliBaze;
   const rezervo = useRezervoMeSherbime();
   const [uRezervua, setURezervua] = useState(false);
+  const [uRuajt, setURuajt] = useState(false);
+  const [poRuhet, setPoRuhet] = useState(false);
+  const [gabimRuajtja, setGabimRuajtja] = useState(false);
   const [kalendari, setKalendari] = useState(false);
   const dataEFundit = shtoDite(sot, DITE_PERPARA);
+  // Lidhja u kthye ndërsa ekrani i ruajtjes ishte i hapur: tregohet si përfundoi dërgimi.
+  if (uRuajt && !nePritje) {
+    setURuajt(false);
+    if (refuzimi) setOra(null);
+    else setURezervua(true);
+  }
 
   function ndryshoDiten(dite: number) {
     prekja.zgjedhje();
@@ -119,11 +145,42 @@ export default function OrariIRezervimit() {
     setData((d) => shtoDite(d, dite));
   }
 
-  function konfirmo() {
-    if (!ora || !berberiId) return;
+  // Pa internet rezervimi ruhet në telefon dhe dërgohet vetë kur kthehet lidhja.
+  async function ruaj(zgjedhja: OraEBerberit) {
+    if (!perdoruesiId) return;
+    try {
+      await ruajNePritje({
+        perdoruesiId,
+        berberiId,
+        berberiEmri: emri ?? "",
+        sherbimet: idteESherbimeve,
+        data,
+        ora: zgjedhja.ora,
+        fillonMe: zgjedhja.fillon_me,
+        cmimiCenta: totali,
+      });
+      prekja.sukses();
+      rezervo.reset();
+      setURuajt(true);
+    } catch {
+      prekja.gabim();
+      setGabimRuajtja(true);
+    }
+  }
+
+  async function konfirmo() {
+    if (!ora || !berberiId || poRuhet) return;
+    setGabimRuajtja(false);
     // Ora e gjetur nga asistenti ngurtësohet: pas rezervimit s'është më "e lirë" dhe do të humbiste.
     setOra(ora);
     setOraNgaAsistenti(null);
+    if (!eshteOnline()) {
+      setPoRuhet(true);
+      const kaLidhje = await kontrolloLidhjen();
+      if (!kaLidhje) await ruaj(ora);
+      setPoRuhet(false);
+      if (!kaLidhje) return;
+    }
     rezervo.mutate(
       {
         berberiId,
@@ -135,16 +192,23 @@ export default function OrariIRezervimit() {
         onSuccess: () => {
           prekja.sukses();
           setURezervua(true);
+          if (perdoruesiId) void hiqTeRefuzuarat(perdoruesiId, data);
         },
         onError: (gabimi) => {
+          // Serveri s'u arrit (lidhja u ndërpre rrugës): ruhet, dhe para ridërgimit shihet a kishte arritur.
+          const kodi = (gabimi as { code?: string }).code;
+          if (!kodi) {
+            void ruaj(ora);
+            return;
+          }
           prekja.gabim();
-          if (eRefuzoiServeri(gabimi)) setOra(null);
+          if (eshteRefuzim(kodi)) setOra(null);
         },
       },
     );
   }
 
-  if (uRezervua && ora) {
+  if ((uRezervua || uRuajt) && ora) {
     return (
       <View
         style={[
@@ -162,13 +226,21 @@ export default function OrariIRezervimit() {
           }}
         />
         <Animated.View style={styles.suksesiRrethi}>
-          <Ikona emri={ikonat.konfirmo} madhesia={46} ngjyra={ngjyrat.mbiAri} />
+          <Ikona emri={uRuajt ? ikonat.kohezgjatja : ikonat.konfirmo} madhesia={46} ngjyra={ngjyrat.mbiAri} />
         </Animated.View>
         <Animated.Text style={styles.suksesiTitulli}>
-          {t(studio?.pranimi_automatik ? "rezervimi.suksesTitulli" : "rezervimi.suksesTitulliPritje")}
+          {t(
+            uRuajt
+              ? "radha.uRuajtTitulli"
+              : studio?.pranimi_automatik
+                ? "rezervimi.suksesTitulli"
+                : "rezervimi.suksesTitulliPritje",
+          )}
         </Animated.Text>
         <Animated.Text style={styles.suksesiTeksti}>
-          {studio?.pranimi_automatik
+          {uRuajt
+            ? t("radha.uRuajtTeksti")
+            : studio?.pranimi_automatik
             ? t("rezervimi.suksesKonfirmuar", {
                 data: formatoDatenNeFjali(data, t),
                 ora: ora.ora,
@@ -216,8 +288,6 @@ export default function OrariIRezervimit() {
       </View>
     );
   }
-
-  const lista = oret.data ?? [];
 
   if (hapet) {
     return (
@@ -300,7 +370,7 @@ export default function OrariIRezervimit() {
           {formatoDaten(data, t)} · {emri} · {formatoKohezgjatjen(kohezgjatja)}
         </Text>
 
-        {terminiIDites ? (
+        {oraEZene ? (
           <View style={styles.bosh}>
             <Ikona
               emri={ikonat.kalendar}
@@ -308,7 +378,7 @@ export default function OrariIRezervimit() {
               ngjyra={ngjyrat.ari}
             />
             <Text style={styles.keTermin}>
-              {t("rezervimi.keTermin", { ora: terminiIDites.ora_lokale })}
+              {t(terminiIDites ? "rezervimi.keTermin" : "radha.keNePritje", { ora: oraEZene })}
             </Text>
             <Text style={styles.boshTeksti}>
               {t("rezervimi.keTerminTeksti")}
@@ -355,7 +425,7 @@ export default function OrariIRezervimit() {
           </View>
         )}
 
-        {terminiIDites ? null : (
+        {oraEZene ? null : (
           <>
             <View style={styles.legjenda}>
               <Legjenda statusi="e_lire" teksti={t("rezervimi.eLire")} />
@@ -392,7 +462,13 @@ export default function OrariIRezervimit() {
       <Animated.View
         style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}
       >
-        {rezervo.isError ? (
+        {gabimRuajtja ? <GabimiIFormes mesazhi={t("radha.gabimRuajtja")} /> : null}
+        {refuzimi && !ora && !oraEZene ? (
+          <GabimiIFormes
+            mesazhi={refuzimi === KALOI ? t("radha.kaloi") : mesazhiIGabimitTeRezervimit({ code: refuzimi }, t)}
+          />
+        ) : null}
+        {rezervo.isError && (rezervo.error as { code?: string }).code ? (
           <GabimiIFormes
             mesazhi={mesazhiIGabimitTeRezervimit(rezervo.error, t)}
           />
@@ -404,9 +480,9 @@ export default function OrariIRezervimit() {
         ) : null}
         <Butoni
           titulli={ora ? t("rezervimi.konfirmo") : t("rezervimi.zgjidhOren")}
-          joAktiv={!ora || Boolean(terminiIDites) || teZgjedhurat.length === 0}
-          ngarkohet={rezervo.isPending}
-          onPress={konfirmo}
+          joAktiv={!ora || Boolean(oraEZene) || teZgjedhurat.length === 0}
+          ngarkohet={rezervo.isPending || poRuhet}
+          onPress={() => void konfirmo()}
         />
       </Animated.View>
     </View>
