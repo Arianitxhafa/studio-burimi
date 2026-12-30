@@ -7,7 +7,7 @@ import { useSot } from "../../hooks/useSot";
 import { useZhvendosTerminin } from "../../api/biznesi";
 import { useLokaliIm } from "../../api/lokalet";
 import { useStafi } from "../../api/stafi";
-import { mesazhiIGabimitTeRezervimit, useOraretEZhvendosjes, useTerminetELokalit } from "../../api/terminet";
+import { eRefuzoiServeri, mesazhiIGabimitTeRezervimit, useOraretEZhvendosjes, useTerminetELokalit } from "../../api/terminet";
 import Butoni from "../../components/Butoni";
 import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import { GabimiIFormes } from "../../components/KornizaAuth";
@@ -59,7 +59,7 @@ function Zgjedhja({ termini, berberet, dataEMeParshme }: Props) {
     zhvendos.mutate(
       { terminiId: termini.id, fillonMe: ora.fillon_me, berberiId },
       // Kthehet te kalendari ose te Sot, sepse termini mund të ketë ndryshuar ditë.
-      { onSuccess: () => router.dismiss(2), onError: () => setOra(null) },
+      { onSuccess: () => router.dismiss(2), onError: (gabimi) => eRefuzoiServeri(gabimi) && setOra(null) },
     );
   }
 

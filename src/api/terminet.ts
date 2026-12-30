@@ -49,6 +49,12 @@ export function mesazhiIGabimitTeRezervimit(gabimi: unknown, t: TFunction): stri
   }
 }
 
+// Serveri e refuzoi orën (u zu, afati kaloi ...). Kur s'u arrit serveri, p.sh. pa internet, ora e
+// zgjedhur mbetet, që klienti të provojë përsëri pa e zgjedhur nga fillimi.
+export function eRefuzoiServeri(gabimi: unknown): boolean {
+  return Boolean((gabimi as PostgrestError | null)?.code);
+}
+
 type ParametratEOrareve = {
   lokaliId: string;
   sherbimiId: string | null;

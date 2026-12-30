@@ -20,7 +20,7 @@ import {
   type OraEBerberit,
 } from "../../api/rezervimi";
 import { useSherbimet } from "../../api/sherbimet";
-import { mesazhiIGabimitTeRezervimit, useTerminetEMia } from "../../api/terminet";
+import { eRefuzoiServeri, mesazhiIGabimitTeRezervimit, useTerminetEMia } from "../../api/terminet";
 import Butoni from "../../components/Butoni";
 import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import Ikona, { ikonat } from "../../components/Ikona";
@@ -136,9 +136,9 @@ export default function OrariIRezervimit() {
           prekja.sukses();
           setURezervua(true);
         },
-        onError: () => {
+        onError: (gabimi) => {
           prekja.gabim();
-          setOra(null);
+          if (eRefuzoiServeri(gabimi)) setOra(null);
         },
       },
     );

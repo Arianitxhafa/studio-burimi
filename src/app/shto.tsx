@@ -19,6 +19,7 @@ import {
   usePlotesoTerminin,
 } from "../api/asistenti";
 import {
+  eRefuzoiServeri,
   mesazhiIGabimitTeRezervimit,
   useOraretELira,
   useShtoTerminNgaStafi,
@@ -146,7 +147,7 @@ export default function ShtoTermin() {
         telefoni: telefoni.trim() || null,
         shenime: shenime.trim() || null,
       },
-      { onSuccess: kthehu, onError: () => setOra(null) },
+      { onSuccess: kthehu, onError: (gabimi) => eRefuzoiServeri(gabimi) && setOra(null) },
     );
   }
 

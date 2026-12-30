@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSot } from "../../hooks/useSot";
 import {
+  eRefuzoiServeri,
   mesazhiIGabimitTeRezervimit,
   useOraretEVizites,
   useRiplanifikoTerminin,
@@ -61,7 +62,9 @@ function Zgjedhja({ termini }: { termini: TerminiIKlientit }) {
         onSuccess: () => {
           router.back();
         },
-        onError: () => setOra(null),
+        onError: (gabimi) => {
+          if (eRefuzoiServeri(gabimi)) setOra(null);
+        },
       },
     );
   }
