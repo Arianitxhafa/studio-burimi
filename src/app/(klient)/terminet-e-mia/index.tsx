@@ -29,6 +29,7 @@ import Ikona, { ikonat, type EmriIkones } from "../../../components/Ikona";
 import { GabimiIFormes } from "../../../components/KornizaAuth";
 import KartaSiIshte from "../../../components/KartaSiIshte";
 import LogoStudio from "../../../components/LogoStudio";
+import RezervimetNePritje from "../../../components/RezervimetNePritje";
 import TerminiIRadhes from "../../../components/TerminiIRadhes";
 import Yjet from "../../../components/Yjet";
 import Ngarkimi from "../../../components/Ngarkimi";
@@ -94,6 +95,7 @@ export default function TerminetEMia() {
         }
         ListHeaderComponent={
           hapet ? undefined : <>
+            <RezervimetNePritje style={styles.siIshte} />
             {skeda === "teArdhshme" && teArdhshme[0] ? (
               <TerminiIRadhes termini={teArdhshme[0]} />
             ) : null}

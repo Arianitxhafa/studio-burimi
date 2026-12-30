@@ -16,6 +16,7 @@ import { useHapUdhezimet } from "../../../api/udhezimet";
 import Ikona, { ikonat, type EmriIkones } from "../../../components/Ikona";
 import KartaSiIshte from "../../../components/KartaSiIshte";
 import LogoStudio from "../../../components/LogoStudio";
+import RezervimetNePritje from "../../../components/RezervimetNePritje";
 import { celesiIDites } from "../../../components/RedaktoriIOrarit";
 import { useAuth } from "../../../context/AuthContext";
 import { useStilet, useTema } from "../../../context/TemaContext";
@@ -115,6 +116,8 @@ export default function Ballina() {
           <LogoStudio madhesia={44} />
         </Pressable>
       </View>
+
+      <RezervimetNePritje style={styles.nePritje} />
 
       {/* Termini i radhës, në kartën e errët. */}
       <View style={styles.termini}>
@@ -411,6 +414,9 @@ function Pllaka({
 
 const krijoStilet = (ngjyrat: Ngjyrat) =>
   StyleSheet.create({
+    nePritje: {
+      marginBottom: hapesira.lg,
+    },
     container: {
       flex: 1,
       backgroundColor: ngjyrat.sfondi,
