@@ -19,6 +19,7 @@ import LogoStudio from "../../../components/LogoStudio";
 import { celesiIDites } from "../../../components/RedaktoriIOrarit";
 import { useAuth } from "../../../context/AuthContext";
 import { useStilet, useTema } from "../../../context/TemaContext";
+import { useEshteOnline } from "../../../lib/lidhja";
 import { formatoDaten, ngaISO } from "../../../lib/datat";
 import {
   formatoCmimin,
@@ -34,6 +35,7 @@ import { useEmratNeGjuhe } from "../../../hooks/useEmratNeGjuhe";
 // termini i radhës në kartën e errët (me statusin, "Ndrysho orën" dhe "Rruga"), dy veprimet e
 // shpejta (Rezervo, Me fjalë), shërbimet me kohë dhe çmim dhe Studio.
 export default function Ballina() {
+  const online = useEshteOnline();
   const { emriNeGjuhe, adresaNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
@@ -179,7 +181,7 @@ export default function Ballina() {
         ) : !terminet.data ? (
           // Terminet s'u morën: "Ende pa termin" do të ishte e pasaktë.
           <>
-            <Text style={styles.terminiCka}>{t("pergjithshme.gabimPapritur")}</Text>
+            <Text style={styles.terminiCka}>{t(online ? "pergjithshme.gabimPapritur" : "offline.duhetInterneti")}</Text>
             <Pressable
               accessibilityRole="button"
               onPress={() => void terminet.refetch()}
