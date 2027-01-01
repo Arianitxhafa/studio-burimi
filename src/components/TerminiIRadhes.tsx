@@ -3,7 +3,9 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
+import { useShtesatETerminit } from "../api/shtesatETermineve";
 import { useTani } from "../hooks/useTani";
+import { oraPasMinutave, vonesaAktive } from "../lib/vonesa";
 import { formatoDaten } from "../lib/datat";
 import { FOTO_E_LOKALIT } from "../lib/studio";
 import type { TerminiIKlientit } from "../lib/tipet";
@@ -36,6 +38,7 @@ export default function TerminiIRadhes({ termini }: Props) {
   const { t } = useTranslation();
   const tani = useTani();
 
+  const vonesa = vonesaAktive(useShtesatETerminit(termini.idte ?? [termini.id]).data, termini.fillon_me);
   const larg = saLarg(termini.fillon_me, tani);
   const eSotme = larg !== null && larg.celesi !== "terminetEMia.pasDitesh";
 
@@ -62,6 +65,11 @@ export default function TerminiIRadhes({ termini }: Props) {
       <Text style={styles.data}>
         {formatoDaten(termini.data_lokale, t)} · {termini.ora_lokale}
       </Text>
+      {vonesa ? (
+        <Text style={styles.vonesa} accessibilityLiveRegion="polite">
+          {t("vonesa.pritet", { min: vonesa, ora: oraPasMinutave(termini.ora_lokale, vonesa) })}
+        </Text>
+      ) : null}
       <Text style={styles.sherbimi} numberOfLines={2}>
         {emriNeGjuhe(termini.sherbimi_emri)} ·{" "}
         {t("terminetEMia.me", { berberi: termini.berberi_emri.split(" ")[0] })}
@@ -99,6 +107,12 @@ const styles = StyleSheet.create({
     fontSize: 12,
     letterSpacing: 1,
     textTransform: "uppercase",
+  },
+  vonesa: {
+    ...shkronjat.etiketeBold,
+    color: "#FFD60A",
+    fontSize: 16,
+    marginTop: 4,
   },
   kur: {
     ...shkronjat.titull,

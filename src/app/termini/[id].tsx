@@ -16,6 +16,7 @@ import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTani } from "../../hooks/useTani";
 import { useLokaliIm } from "../../api/lokalet";
+import { useShtesatETerminit } from "../../api/shtesatETermineve";
 import { useFotoEStilit } from "../../api/stili";
 import {
   mesazhiIGabimitTeRezervimit,
@@ -44,6 +45,8 @@ import {
   statusetMetaErrta,
   type Ngjyrat,
 } from "../../theme";
+import VonesaEBerberit from "../../components/VonesaEBerberit";
+import { mundTeVonohet, vonesaAktive } from "../../lib/vonesa";
 import { useEmratNeGjuhe } from "../../hooks/useEmratNeGjuhe";
 import { gjejViziten } from "../../lib/vizitat";
 
@@ -69,6 +72,7 @@ export default function DetajetTerminit() {
   const [dialogu, setDialogu] = useState(false);
 
   const termini = gjejViziten(terminet.data, id);
+  const shtesat = useShtesatETerminit(termini ? (termini.idte ?? [termini.id]) : []).data;
 
   if (!termini && !terminet.isSuccess) {
     return (
@@ -213,18 +217,40 @@ export default function DetajetTerminit() {
           />
         </Animated.View>
 
+        {statusi === "anuluar" && shtesat?.arsyeja_e_anulimit ? (
+          <Shenimi
+            ikona={ikonat.anulo}
+            titulli={t("pasAnulimit.arsyeja")}
+            teksti={t(`pasAnulimit.${shtesat.arsyeja_e_anulimit}`)}
+          />
+        ) : null}
+
+        {/* Njoftimi shkon te llogaria e klientit; termini i shtuar nga stafi s'ka llogari. */}
+        {termini.klienti_id &&
+        (statusi === "ne_pritje" || statusi === "konfirmuar") &&
+        mundTeVonohet(termini.fillon_me, tani) ? (
+          <VonesaEBerberit
+            terminiId={termini.id}
+            oraLokale={termini.ora_lokale}
+            vonesa={vonesaAktive(shtesat, termini.fillon_me)}
+          />
+        ) : null}
+
+        {shtesat?.stili_emri ? (
+          <Shenimi
+            ikona={ikonat.asistenti}
+            titulli={t("stili.ngaAsistenti")}
+            theksi={shtesat.stili_emri}
+            teksti={shtesat.stili_kerkesa}
+          />
+        ) : null}
+
         {termini.foto_stili ? (
           <FotoEStilit shtegu={termini.foto_stili} />
         ) : null}
 
         {termini.shenime ? (
-          <View style={styles.shenime}>
-            <View style={styles.shenimeKoka}>
-              <Ikona emri={ikonat.shenime} madhesia={16} ngjyra={ngjyrat.ari} />
-              <Text style={styles.shenimeTitulli}>{t("termini.shenime")}</Text>
-            </View>
-            <Text style={styles.shenimeTeksti}>{termini.shenime}</Text>
-          </View>
+          <Shenimi ikona={ikonat.shenime} titulli={t("termini.shenime")} teksti={termini.shenime} />
         ) : null}
 
         {statusi !== "anuluar" && statusi !== "nuk_erdhi" && (
@@ -335,7 +361,31 @@ export default function DetajetTerminit() {
   );
 }
 
-// Fotoja që klienti bashkëngjiti gjatë rezervimit (nga bucket-i privat, me lidhje të përkohshme).
+function Shenimi({
+  ikona,
+  titulli,
+  theksi,
+  teksti,
+}: {
+  ikona: EmriIkones;
+  titulli: string;
+  theksi?: string;
+  teksti: string | null;
+}) {
+  const { ngjyrat } = useTema();
+  const styles = useStilet(krijoStilet);
+  return (
+    <View style={styles.shenime}>
+      <View style={styles.shenimeKoka}>
+        <Ikona emri={ikona} madhesia={16} ngjyra={ngjyrat.ari} />
+        <Text style={styles.shenimeTitulli}>{titulli}</Text>
+      </View>
+      {theksi ? <Text style={styles.shenimeTheksi}>{theksi}</Text> : null}
+      {teksti ? <Text style={styles.shenimeTeksti}>{teksti}</Text> : null}
+    </View>
+  );
+}
+
 const HAPAT: StatusiTerminit[] = ["ne_pritje", "konfirmuar", "perfunduar"];
 
 // Rrugëtimi i terminit: Në pritje → Konfirmuar → Përfunduar. Vijat mbushen me sustë kur ndryshon
@@ -382,6 +432,7 @@ function Rrugetimi({ statusi }: { statusi: StatusiTerminit }) {
   );
 }
 
+// Fotoja që klienti bashkëngjiti gjatë rezervimit (nga bucket-i privat, me lidhje të përkohshme).
 function FotoEStilit({ shtegu }: { shtegu: string }) {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
@@ -737,6 +788,11 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       color: ngjyrat.teksti,
       fontSize: 14,
       fontWeight: "700",
+    },
+    shenimeTheksi: {
+      ...shkronjat.titullBold,
+      color: ngjyrat.teksti,
+      fontSize: 18,
     },
     shenimeTeksti: {
       color: ngjyrat.tekstiDyte,
