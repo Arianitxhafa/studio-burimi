@@ -39,6 +39,7 @@ import { formatoCmimin, formatoKohezgjatjen } from "../../lib/formatimi";
 import { eshteOnline, kontrolloLidhjen, useEshteOnline } from "../../lib/lidhja";
 import { prekja } from "../../lib/prekja";
 import { eshteRefuzim, eshteVone, KALOI, nePritjeNeDite } from "../../lib/radhaERezervimeve";
+import { useLevizja } from "../../lib/levizjet";
 import { stiliIMbajtur } from "../../lib/stiliNgaAsistenti";
 import { STUDIO_ID } from "../../lib/studio";
 import { rezervimiNeDite } from "../../lib/vizitat";
@@ -143,6 +144,7 @@ export default function OrariIRezervimit() {
   const stili = stiliUHoq ? null : stiliNgaAsistenti;
   const stiliPerBerberin = stili ? { ...stili, fotoUri: dergoFoton ? stili.fotoUri : null } : null;
   const dergimiIStilit = useDergoStilin();
+  const shfaqja = useLevizja("shfaqja");
   const dataEFundit = shtoDite(sot, DITE_PERPARA);
   // Lidhja u kthye ndërsa ekrani i ruajtjes ishte i hapur: tregohet si përfundoi dërgimi.
   if (uRuajt && !nePritje) {
@@ -246,7 +248,7 @@ export default function OrariIRezervimit() {
             gestureEnabled: false,
           }}
         />
-        <Animated.View style={styles.suksesiRrethi}>
+        <Animated.View key={uRuajt ? "ruajtur" : "rezervuar"} style={[styles.suksesiRrethi, shfaqja]}>
           <Ikona emri={uRuajt ? ikonat.kohezgjatja : ikonat.konfirmo} madhesia={46} ngjyra={ngjyrat.mbiAri} />
         </Animated.View>
         <Animated.Text style={styles.suksesiTitulli}>
