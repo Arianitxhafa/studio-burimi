@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useVendosArsyen } from "../api/shtesatETermineve";
 import { useStilet, useTema } from "../context/TemaContext";
+import { useLevizja } from "../lib/levizjet";
 import { prekja } from "../lib/prekja";
 import { ARSYET_E_ANULIMIT, type ArsyejaEAnulimit } from "../lib/tipet";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
@@ -24,6 +26,7 @@ export default function FletaPasAnulimit({ terminiId, onMbyll, onRezervo }: Prop
   const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
   const vendos = useVendosArsyen();
+  const ngaPoshte = useLevizja("ngaPoshte");
   const [arsyeja, setArsyeja] = useState<ArsyejaEAnulimit | null>(null);
 
   function zgjidh(e_re: ArsyejaEAnulimit) {
@@ -41,7 +44,7 @@ export default function FletaPasAnulimit({ terminiId, onMbyll, onRezervo }: Prop
           onPress={onMbyll}
           accessibilityLabel={t("pergjithshme.mbyll")}
         />
-        <View style={styles.fleta}>
+        <Animated.View style={[styles.fleta, ngaPoshte]}>
           <ScrollView
             bounces={false}
             overScrollMode="never"
@@ -76,7 +79,7 @@ export default function FletaPasAnulimit({ terminiId, onMbyll, onRezervo }: Prop
               <Text style={styles.mbyllTeksti}>{t("pergjithshme.mbyll")}</Text>
             </Pressable>
           </ScrollView>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );
