@@ -38,6 +38,7 @@ import FotoMeRiprovim from "./FotoMeRiprovim";
 import GaleriaEPlote from "./GaleriaEPlote";
 import KartaEBesnikerise from "./KartaEBesnikerise";
 import KartaEVleresimit, { VleresimetNgaGoogle } from "./KartaEVleresimit";
+import RreshtMeShigjeta from "./RreshtMeShigjeta";
 import KopertinaELokalit from "./KopertinaELokalit";
 import KopertinaEStudios from "./KopertinaEStudios";
 import { celesiIDites, RENDI_I_DITEVE } from "./RedaktoriIOrarit";
@@ -623,7 +624,10 @@ function Koka({ mbiFoto = false }: { mbiFoto?: boolean }) {
   );
 }
 
-// Fotot e portofolit: rresht horizontal, prekja i hap në ekran të plotë.
+const PUNIMI_I_MADH = 184;
+const PUNIMI = 132;
+
+// Fotot e portofolit: rresht horizontal me shigjeta dhe numrin e fotove, prekja i hap në ekran të plotë.
 function Punimet({ lokaliId }: { lokaliId: string }) {
   const { t } = useTranslation();
   const styles = useStilet(krijoStilet);
@@ -635,14 +639,12 @@ function Punimet({ lokaliId }: { lokaliId: string }) {
     if (lokaliId !== STUDIO_ID) return null;
     return (
       <>
-        <Text style={styles.seksioni}>{t("portofoli.punimet")}</Text>
-        <ScrollView
-          bounces={false}
-          overScrollMode="never"
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          snapToInterval={196}
-          decelerationRate="fast"
+        <Text style={styles.seksioni}>
+          {t("portofoli.punimet")}
+          <Text style={styles.punimetNumri}> · {FOTOT_E_STUDIOS.length - 1}</Text>
+        </Text>
+        <RreshtMeShigjeta
+          hapi={PUNIMI_I_MADH + hapesira.sm}
           style={styles.punimetScroll}
           contentContainerStyle={styles.punimet}
         >
@@ -654,19 +656,19 @@ function Punimet({ lokaliId }: { lokaliId: string }) {
               contentFit="cover"
             />
           ))}
-        </ScrollView>
+        </RreshtMeShigjeta>
       </>
     );
   }
 
   return (
     <>
-      <Text style={styles.seksioni}>{t("portofoli.punimet")}</Text>
-      <ScrollView
-        bounces={false}
-        overScrollMode="never"
-        horizontal
-        showsHorizontalScrollIndicator={false}
+      <Text style={styles.seksioni}>
+        {t("portofoli.punimet")}
+        <Text style={styles.punimetNumri}> · {Math.min(fotot.length, 12)}</Text>
+      </Text>
+      <RreshtMeShigjeta
+        hapi={PUNIMI + hapesira.sm}
         style={styles.punimetScroll}
         contentContainerStyle={styles.punimet}
       >
@@ -685,7 +687,7 @@ function Punimet({ lokaliId }: { lokaliId: string }) {
             />
           </Pressable>
         ))}
-      </ScrollView>
+      </RreshtMeShigjeta>
       <GaleriaEPlote
         key={hapur ?? -1}
         fotot={fotot}
@@ -928,6 +930,9 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     ofertat: {
       gap: hapesira.md,
     },
+    punimetNumri: {
+      color: ngjyrat.tekstiDyte,
+    },
     punimetScroll: {
       marginHorizontal: -hapesira.xl,
     },
@@ -936,14 +941,14 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       gap: hapesira.sm,
     },
     punimiIMadh: {
-      width: 184,
+      width: PUNIMI_I_MADH,
       height: 236,
       borderRadius: rrezja.lg,
       borderCurve: "continuous",
       backgroundColor: ngjyrat.siperfaqja2,
     },
     punimi: {
-      width: 132,
+      width: PUNIMI,
       height: 165,
       borderRadius: rrezja.md,
       backgroundColor: ngjyrat.siperfaqja2,

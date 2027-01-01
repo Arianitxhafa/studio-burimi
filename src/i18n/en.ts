@@ -807,6 +807,8 @@ export const en: Perkthimet = {
   portofoli: {
     titulli: "Portfolio",
     punimet: "Our work",
+    teTjerat: "See more photos",
+    teMeparshmet: "Back to previous photos",
     bejFoto: "Take photo",
     ngaGaleria: "From library",
     pershkrimi: "Caption (optional)",

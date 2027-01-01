@@ -806,6 +806,8 @@ export const sq = {
   portofoli: {
     titulli: "Portofoli",
     punimet: "Punimet",
+    teTjerat: "Shiko fotot e tjera",
+    teMeparshmet: "Kthehu te fotot e mëparshme",
     bejFoto: "Bëj foto",
     ngaGaleria: "Nga galeria",
     pershkrimi: "Përshkrimi (opsional)",
