@@ -25,7 +25,8 @@ export const klientiIQuery = new QueryClient({
       staleTime: 60_000,
       // Mbahen një ditë, që pa internet aplikacioni të tregojë të fundit që janë parë.
       gcTime: MOSHA_E_CACHE,
-      retry: 1,
+      // Lidhja e dobët provohet edhe dy herë; përgjigjja me gabim nga serveri (me kod) vetëm një.
+      retry: (here, gabimi) => here < ((gabimi as { code?: string }).code ? 1 : 3),
     },
     mutations: {
       // Pa internet veprimi dështon menjëherë me mesazh, në vend që butoni të mbetet duke pritur.
