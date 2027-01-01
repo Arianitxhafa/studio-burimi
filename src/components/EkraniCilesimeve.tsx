@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLokaliIm } from "../api/lokalet";
+import { useKujtesaERifreskimit } from "../api/profili";
 import { useAuth } from "../context/AuthContext";
 import { useStilet, useTema } from "../context/TemaContext";
 import { gjuhaAktuale, gjuhet, ndryshoGjuhen, type Gjuha } from "../i18n";
@@ -26,6 +27,7 @@ import {
 import { prekja } from "../lib/prekja";
 import { hapesira, shkronjat, type Ngjyrat } from "../theme";
 import { GabimiIFormes } from "./KornizaAuth";
+import Celesi from "./Celesi";
 import DialogKonfirmimi from "./DialogKonfirmimi";
 import Ikona, { ikonat, type EmriIkones } from "./Ikona";
 import LogoStudio from "./LogoStudio";
@@ -43,6 +45,7 @@ export default function EkraniCilesimeve() {
   const { emriIShfaqur, dil, fshijLlogarine } = useAuth();
   const roli = useLokaliIm().data?.roli ?? null;
   const eshteStaf = roli !== null;
+  const rifreskimi = useKujtesaERifreskimit();
   const [gjuha, setGjuha] = useState<Gjuha>(gjuhaAktuale);
   const [njoftimet, setNjoftimet] = useState<GjendjaELejes | null>(null);
   const [dukeFshire, setDukeFshire] = useState(false);
@@ -88,6 +91,14 @@ export default function EkraniCilesimeve() {
     }
     // Pasi është vendosur një herë, leja ndryshohet vetëm te Cilësimet e telefonit.
     ndizNjoftimetTeCilesimet();
+  }
+
+  function ndryshoRifreskimin(po: boolean) {
+    prekja.zgjedhje();
+    setGabimi(null);
+    rifreskimi.ndrysho(po, () => setGabimi(t("offline.duhetInterneti")));
+    // Pa lejen e njoftimeve kujtesa s'do të vinte kurrë.
+    if (po && njoftimet && njoftimet !== "lejuar") void ndryshoNjoftimet();
   }
 
   async function fshi() {
@@ -218,6 +229,21 @@ export default function EkraniCilesimeve() {
         ) : null}
       </Karta>
 
+      {!eshteStaf && rifreskimi.iDisponueshem ? (
+        <Karta
+          ikona={ikonat.gershere}
+          titulli={t("cilesimetKlient.rifreskimi")}
+          pershkrimi={t("cilesimetKlient.rifreskimiTeksti")}
+          djathtas={
+            <Celesi
+              value={rifreskimi.ndezur}
+              onValueChange={ndryshoRifreskimin}
+              accessibilityLabel={t("cilesimetKlient.rifreskimi")}
+            />
+          }
+        />
+      ) : null}
+
       <Karta
         ikona={ikonat.fshi}
         titulli={
@@ -288,6 +314,7 @@ type KartaProps = {
   pershkrimi?: string;
   rrezik?: boolean;
   onPress?: () => void;
+  djathtas?: ReactNode;
   children?: ReactNode;
 };
 
@@ -297,6 +324,7 @@ function Karta({
   pershkrimi,
   rrezik = false,
   onPress,
+  djathtas,
   children,
 }: KartaProps) {
   const { ngjyrat } = useTema();
@@ -320,6 +348,7 @@ function Karta({
           <Text style={styles.kartaPershkrimi}>{pershkrimi}</Text>
         ) : null}
       </View>
+      {djathtas}
       {onPress ? (
         <Ikona
           emri={ikonat.djathtas}

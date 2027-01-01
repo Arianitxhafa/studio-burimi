@@ -23,6 +23,8 @@ export type Profili = {
   statusi: "ne_pritje" | "aprovuar" | "refuzuar" | null;
   // Gjuha që serveri përdor për email-et; mbahet njësoj me atë të aplikacionit (useGjuhaNeProfil).
   gjuha?: "sq" | "en";
+  // Kujtesa 3 javë pas vizitës së fundit, vetëm kur klienti e ndez vetë (mungon para migrimit 20270101100000).
+  kujtesa_rifreskimit?: boolean;
 };
 
 type VleraKontekstit = {
