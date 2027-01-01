@@ -28,8 +28,8 @@ import { useEmratNeGjuhe } from "../../../hooks/useEmratNeGjuhe";
 
 const MAX_SHERBIME = 5;
 
-// Profili i berberit: emri dhe shërbimet e Studios. Klienti zgjedh një ose disa shërbime me "+";
-// të zgjedhurat mbushen me ar. Poshtë, totali dhe "Zgjidh datën dhe orën".
+// Profili i berberit: emri dhe shërbimet e Studios. Klienti zgjedh një ose disa shërbime;
+// rrethi bosh bëhet shenjë ✓ (jo "+" ose numër: dukeshin sikur shtohet i njëjti shërbim). Poshtë, totali dhe "Zgjidh datën dhe orën".
 export default function ProfiliIBerberit() {
   const { emriNeGjuhe } = useEmratNeGjuhe();
   const { t } = useTranslation();
@@ -121,7 +121,6 @@ export default function ProfiliIBerberit() {
           <View style={styles.lista}>
             {aktive.map((s, i) => {
               const aktiv = zgjedhur.includes(s.id);
-              const radha = zgjedhur.indexOf(s.id) + 1;
               return (
                 <Animated.View key={s.id}>
                   <Pressable
@@ -142,7 +141,6 @@ export default function ProfiliIBerberit() {
                           aktiv && styles.tekstiAktiv,
                         ]}
                       >
-                        {aktiv ? "◆ " : ""}
                         {emriNeGjuhe(s.emri, s.emri_en)}
                       </Text>
                       <Text
@@ -162,18 +160,14 @@ export default function ProfiliIBerberit() {
                     >
                       {formatoCmiminESherbimit(s)}
                     </Text>
-                    <View style={[styles.plus, aktiv && styles.plusAktiv]}>
+                    <View style={[styles.shenja, aktiv && styles.shenjaAktive]}>
                       {aktiv ? (
-                        <Animated.Text key={radha} style={styles.plusNumri}>
-                          {radha}
-                        </Animated.Text>
-                      ) : (
                         <Ikona
-                          emri={ikonat.shto}
+                          emri={ikonat.konfirmo}
                           madhesia={16}
-                          ngjyra={ngjyrat.tekstiDyte}
+                          ngjyra={ngjyrat.ari}
                         />
-                      )}
+                      ) : null}
                     </View>
                   </Pressable>
                 </Animated.View>
@@ -272,7 +266,7 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       borderColor: ngjyrat.kufiri,
       paddingVertical: hapesira.md,
       paddingLeft: hapesira.xl,
-      paddingRight: hapesira.md,
+      paddingRight: hapesira.lg,
     },
     sherbimiAktiv: {
       backgroundColor: ngjyrat.ari,
@@ -308,24 +302,18 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       color: ngjyrat.mbiAri,
       opacity: 0.8,
     },
-    plus: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
-      borderWidth: 1,
-      borderColor: ngjyrat.kufiri,
-      backgroundColor: ngjyrat.siperfaqja2,
+    shenja: {
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      borderWidth: 2,
+      borderColor: ngjyrat.tekstiZbehte,
       alignItems: "center",
       justifyContent: "center",
     },
-    plusAktiv: {
-      backgroundColor: "rgba(255,255,255,0.22)",
-      borderColor: "rgba(255,255,255,0.35)",
-    },
-    plusNumri: {
-      color: ngjyrat.mbiAri,
-      fontSize: 16,
-      fontWeight: "800",
+    shenjaAktive: {
+      backgroundColor: ngjyrat.mbiAri,
+      borderColor: ngjyrat.mbiAri,
     },
     shtypur: {
       opacity: 0.85,
