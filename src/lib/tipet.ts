@@ -182,6 +182,20 @@ export type TerminiIKlientit = {
   mund_te_vleresohet: boolean;
 };
 
+// Çka i shtohet një termini veç listës (api/shtesatETermineve).
+export const ARSYET_E_ANULIMIT = ["ora", "dicka", "dite_tjeter", "tjeter"] as const;
+export type ArsyejaEAnulimit = (typeof ARSYET_E_ANULIMIT)[number];
+export type ShtesatETerminit = {
+  id: string;
+  stili_emri: string | null;
+  // Si t'ia thotë klienti berberit, nga Asistenti.
+  stili_kerkesa: string | null;
+  arsyeja_e_anulimit: ArsyejaEAnulimit | null;
+  vonesa_min: number | null;
+  // Ora e terminit kur u njoftua vonesa (shih lib/vonesa).
+  vonesa_per: string | null;
+};
+
 export type TerminiILokalit = {
   id: string;
   klienti_id: string | null;

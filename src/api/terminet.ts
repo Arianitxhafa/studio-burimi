@@ -127,6 +127,7 @@ function useInvalidoTerminet() {
   return () => {
     klienti.invalidateQueries({ queryKey: ["oraret-e-lira"] });
     klienti.invalidateQueries({ queryKey: celesat.teMiat });
+    klienti.invalidateQueries({ queryKey: ["shtesat-e-termineve"] });
     klienti.invalidateQueries({ queryKey: ["terminet-e-lokalit"] });
     klienti.invalidateQueries({ queryKey: ["terminet-e-periudhes"] });
     klienti.invalidateQueries({ queryKey: ["klientet"] });
@@ -332,6 +333,7 @@ export function useTerminetLiveILokalit(lokaliId: string | undefined) {
     const rifresko = () => {
       klienti.invalidateQueries({ queryKey: ["terminet-e-lokalit", lokaliId] });
       klienti.invalidateQueries({ queryKey: ["terminet-e-periudhes", lokaliId] });
+      klienti.invalidateQueries({ queryKey: ["shtesat-e-termineve"] });
       klienti.invalidateQueries({ queryKey: ["klientet", lokaliId] });
       klienti.invalidateQueries({ queryKey: ["analitika", lokaliId] });
       klienti.invalidateQueries({ queryKey: ["oraret-e-lira"] });
@@ -362,7 +364,10 @@ export function useTerminetLiveTeKlientit(perdoruesiId: string | undefined) {
 
   useEffect(() => {
     if (!perdoruesiId) return;
-    const rifresko = () => void klienti.invalidateQueries({ queryKey: celesat.teMiat });
+    const rifresko = () => {
+      void klienti.invalidateQueries({ queryKey: celesat.teMiat });
+      void klienti.invalidateQueries({ queryKey: ["shtesat-e-termineve"] });
+    };
     const kanali = supabase
       .channel(`terminet-e-mia-${perdoruesiId}`)
       .on(

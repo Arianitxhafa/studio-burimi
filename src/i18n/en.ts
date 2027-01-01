@@ -148,7 +148,7 @@ export const en: Perkthimet = {
       "Studio Burimi uses this app for client bookings. We collect only what is needed to book and to remind you of appointments.",
     cfareTitulli: "What we store",
     cfareTeksti:
-      "Your email and password (encrypted) for signing in, or the name, email and profile photo Google gives us if you sign in with it; your name; your phone number if you add it; your device's notification address if you allow notifications; your appointments, orders, reviews and loyalty card; photos you upload yourself.",
+      "Your email and password (encrypted) for signing in, or the name, email and profile photo Google gives us if you sign in with it; your name; your phone number if you add it; your device's notification address if you allow notifications; your appointments, orders, reviews and loyalty card; the style you pick in the Assistant and your cancellation reason, if you give them; photos you upload yourself.",
     vendndodhjaTitulli: "Location",
     vendndodhjaTeksti:
       "Used only when you open the map, for the route and time to the studio. To calculate the route, your position is sent to the OpenStreetMap routing service (FOSSGIS), without your name or account. The studio doesn't store it.",
@@ -485,6 +485,7 @@ export const en: Perkthimet = {
     kthehuBallina: "Back to Home",
   },
   terminetEMia: {
+    dukeNgarkuar: "Loading appointments",
     shtoNeKalendar: "Add to Calendar",
     teArdhshme: "Upcoming",
     teKaluara: "Past",
@@ -838,7 +839,39 @@ export const en: Perkthimet = {
     paLejeKamere:
       "Allow camera access in your phone's Settings to take photos.",
   },
+  vonesa: {
+    titulli: "Running late",
+    teksti: "Tap the minutes and the client is told right away. The booked time doesn't change.",
+    min: "{{min}} min",
+    pritet: "{{min}} min delay · expected at {{ora}}",
+    uNjoftua: "The client has been told.",
+    paNjoftime:
+      "The client has notifications off. They'll see the delay under Bookings, but it's better to call.",
+    hiqe: "Remove the delay",
+  },
+  pasAnulimit: {
+    titulli: "Appointment cancelled",
+    teksti: "Sorry you can't make it this time. Tell us why, if you like.",
+    ora: "The time doesn't suit me",
+    dicka: "Something came up",
+    dite_tjeter: "I want another day",
+    tjeter: "Another reason",
+    rezervo: "Book another appointment",
+    gabimi: "The reason wasn't saved. Your appointment is cancelled.",
+    arsyeja: "Cancellation reason",
+  },
+  konfirmimiMeStil: {
+    titulli: "Confirm appointment",
+    berberiESheh: "Your barber sees it with the appointment.",
+    hiqe: "Remove style",
+    foto: "Send my photo too",
+    fotoTeksti: "Only if you want to",
+    vazhdo: "Continue",
+    dergo: "Send booking",
+  },
   stili: {
+    ngaAsistenti: "Style from the Assistant",
+    gabimDergimi: "Your appointment is booked, but the style didn't reach your barber.",
     titulli: "The style you want (optional)",
     teksti: "Add a photo so your barber knows exactly what you want.",
     bejFoto: "Take photo",
@@ -977,6 +1010,7 @@ export const en: Perkthimet = {
     gabimRuajtja: "The booking couldn't be saved on your phone. Try again.",
   },
   offline: {
+    poProvohet: "Your connection is weak. Trying again…",
     titulli: "You're offline",
     mesazhi: "Connect to Wi-Fi or mobile data and try again.",
     endePa: "Still no internet. Check your connection and try again.",
@@ -1021,6 +1055,8 @@ export const en: Perkthimet = {
     hapCilesimet: "Open Settings",
   },
   cilesimetKlient: {
+    rifreskimi: "Reminder after 3 weeks",
+    rifreskimiTeksti: "One notification when it's time for a refresh. Turn it off any time.",
     gjuhaTeksti: "Choose the app language.",
     tema: "Theme",
     temaTeksti: "Choose the app design.",
@@ -1082,13 +1118,13 @@ export const en: Perkthimet = {
     bejSelfie: "Take a selfie",
     ngaGaleria: "From gallery",
     privatesia:
-      "The photo is sent to Google Gemini only for this answer and the studio doesn't store it. On the free plan Google may use it to improve its services.",
+      "The photo is sent to Google Gemini only for this answer. The studio doesn't store it, unless you choose to send it to your barber with the booking. On the free plan Google may use it to improve its services.",
     paLejeKamere:
       "Without camera access there's no selfie. Pick a photo from the gallery, or allow the camera in the phone's Settings.",
     paFytyre:
       "The face isn't clearly visible. Try a front selfie in good light.",
     formaEFytyres: "Face shape:",
-    rezervoKete: "Book this haircut",
+    rezervoKete: "Book this style",
     gabim_kufiri:
       "You've used the assistant a lot today. Try tomorrow or book yourself.",
     gabim_pa_konfigurim:

@@ -145,7 +145,7 @@ export const sq = {
       "Studio Burimi përdor këtë aplikacion për rezervimet e klientëve. Mbledhim vetëm atë që duhet për të rezervuar dhe për të të kujtuar terminet.",
     cfareTitulli: "Çfarë ruajmë",
     cfareTeksti:
-      "Email-in dhe fjalëkalimin (të enkriptuar) për hyrjen, ose emrin, email-in dhe foton e profilit që na jep Google nëse hyn me të; emrin; numrin e telefonit nëse e shton; adresën e telefonit për njoftimet, nëse i lejon; terminet, porositë, vlerësimet dhe kartën e besnikërisë; fotot që ngarkon vetë.",
+      "Email-in dhe fjalëkalimin (të enkriptuar) për hyrjen, ose emrin, email-in dhe foton e profilit që na jep Google nëse hyn me të; emrin; numrin e telefonit nëse e shton; adresën e telefonit për njoftimet, nëse i lejon; terminet, porositë, vlerësimet dhe kartën e besnikërisë; stilin që zgjedh te Asistenti dhe arsyen e anulimit, nëse i jep; fotot që ngarkon vetë.",
     vendndodhjaTitulli: "Vendndodhja",
     vendndodhjaTeksti:
       "Përdoret vetëm kur hap hartën, për rrugën dhe kohën deri te Studio. Për ta llogaritur rrugën, pika ku je i dërgohet shërbimit të hartave OpenStreetMap (FOSSGIS), pa emrin dhe pa llogarinë tënde. Studio nuk e ruan.",
@@ -482,6 +482,7 @@ export const sq = {
     kthehuBallina: "Kthehu në Ballinë",
   },
   terminetEMia: {
+    dukeNgarkuar: "Terminet po ngarkohen",
     shtoNeKalendar: "Shto në Kalendar",
     teArdhshme: "Të ardhshme",
     teKaluara: "Të kaluara",
@@ -837,7 +838,39 @@ export const sq = {
     fshiKonfirmo: "Po, fshije",
     paLejeKamere: "Lejo kamerën te Cilësimet e telefonit për të bërë foto.",
   },
+  vonesa: {
+    titulli: "Po vonohem",
+    teksti: "Prek minutat dhe klienti njoftohet menjëherë. Ora e terminit nuk ndryshon.",
+    min: "{{min}} min",
+    pritet: "Vonesë {{min}} min · pritet në {{ora}}",
+    uNjoftua: "Klienti u njoftua.",
+    paNjoftime:
+      "Klienti s'i ka ndezur njoftimet. Vonesën e sheh te Terminet, por më mirë telefonoje.",
+    hiqe: "Hiqe vonesën",
+  },
+  pasAnulimit: {
+    titulli: "Termini u anulua",
+    teksti: "Na vjen keq që s'po vjen këtë herë. Na trego pse, nëse dëshiron.",
+    ora: "Nuk më përshtatet ora",
+    dicka: "Më doli diçka",
+    dite_tjeter: "Dua një ditë tjetër",
+    tjeter: "Arsye tjetër",
+    rezervo: "Rezervo një termin tjetër",
+    gabimi: "Arsyeja nuk u ruajt. Termini është anuluar.",
+    arsyeja: "Arsyeja e anulimit",
+  },
+  konfirmimiMeStil: {
+    titulli: "Konfirmo terminin",
+    berberiESheh: "Berberi e sheh bashkë me terminin.",
+    hiqe: "Hiqe stilin",
+    foto: "Dërgo edhe foton time",
+    fotoTeksti: "Vetëm nëse dëshiron",
+    vazhdo: "Vazhdo",
+    dergo: "Dërgo rezervimin",
+  },
   stili: {
+    ngaAsistenti: "Stili nga Asistenti",
+    gabimDergimi: "Termini u rezervua, por stili nuk i shkoi berberit.",
     titulli: "Stili që dëshiron (opsional)",
     teksti: "Shto një foto që berberi ta dijë saktë çfarë do.",
     bejFoto: "Bëj foto",
@@ -975,6 +1008,7 @@ export const sq = {
     gabimRuajtja: "Rezervimi nuk u ruajt dot në telefon. Provo përsëri.",
   },
   offline: {
+    poProvohet: "Interneti është i dobët. Po provojmë përsëri…",
     titulli: "Nuk ke internet",
     mesazhi: "Lidhu me WiFi ose të dhëna celulare dhe provo përsëri.",
     endePa: "Ende nuk ka internet. Kontrollo lidhjen dhe provo përsëri.",
@@ -1019,6 +1053,8 @@ export const sq = {
     hapCilesimet: "Hap Cilësimet",
   },
   cilesimetKlient: {
+    rifreskimi: "Kujtesa pas 3 javësh",
+    rifreskimiTeksti: "Një njoftim kur vjen koha për një rifreskim. E fik kur të duash.",
     gjuhaTeksti: "Zgjidh gjuhën e aplikacionit.",
     tema: "Tema",
     temaTeksti: "Zgjidh dizajnin e aplikacionit.",
@@ -1079,13 +1115,13 @@ export const sq = {
     bejSelfie: "Bëj selfie",
     ngaGaleria: "Nga galeria",
     privatesia:
-      "Fotoja dërgohet te Google Gemini vetëm për këtë përgjigje dhe Studio nuk e ruan. Në planin falas Google mund ta përdorë për të përmirësuar shërbimet e veta.",
+      "Fotoja dërgohet te Google Gemini vetëm për këtë përgjigje. Studio nuk e ruan, përveç nëse zgjedh vetë t'ia dërgosh berberit me terminin. Në planin falas Google mund ta përdorë për të përmirësuar shërbimet e veta.",
     paLejeKamere:
       "Pa lejen e kamerës nuk bëhet selfie. Zgjidh një foto nga galeria, ose lejoje kamerën te Cilësimet e telefonit.",
     paFytyre:
       "Në foto nuk duket qartë fytyra. Provo një selfie nga përpara, me dritë.",
     formaEFytyres: "Forma e fytyrës:",
-    rezervoKete: "Rezervo këtë qethje",
+    rezervoKete: "Rezervo këtë stil",
     gabim_kufiri:
       "E ke përdorur asistentin shumë herë sot. Provo nesër ose rezervo vetë.",
     gabim_pa_konfigurim:
