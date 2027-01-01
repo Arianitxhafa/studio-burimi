@@ -375,18 +375,11 @@ function KartaETerminit({ termini, iArdhshem, onAnulo }: KartaProps) {
 
       {iArdhshem ? (
         <View style={styles.veprimet}>
-          {mundTeAnulohet ? (
-            <Veprimi
-              ikona={ikonat.anulo}
-              teksti={t("terminetEMia.anulo")}
-              rrezik
-              onPress={onAnulo}
-            />
-          ) : null}
           {termini.mund_te_ndryshohet ? (
             <Veprimi
               ikona={ikonat.ora}
               teksti={t("terminetEMia.ndrysho")}
+              theksuar
               onPress={() =>
                 router.push({
                   pathname: "/riplanifiko/[id]",
@@ -405,6 +398,14 @@ function KartaETerminit({ termini, iArdhshem, onAnulo }: KartaProps) {
               hapUdhezimet({ lat: termini.lat, lng: termini.lng })
             }
           />
+          {mundTeAnulohet ? (
+            <Veprimi
+              ikona={ikonat.anulo}
+              teksti={t("terminetEMia.anulo")}
+              rrezik
+              onPress={onAnulo}
+            />
+          ) : null}
         </View>
       ) : null}
       {iArdhshem ? (
@@ -493,7 +494,7 @@ function Veprimi({
   const ngjyra = rrezik
     ? ngjyrat.rrezik
     : theksuar
-      ? ngjyrat.ari
+      ? ngjyrat.mbiAri
       : ngjyrat.teksti;
   return (
     <Pressable
@@ -502,10 +503,11 @@ function Veprimi({
       style={({ pressed }) => [
         styles.veprimi,
         theksuar && styles.veprimiITheksuar,
+        rrezik && styles.veprimiIRrezikut,
         pressed && styles.shtypur,
       ]}
     >
-      <Ikona emri={ikona} madhesia={15} ngjyra={ngjyra} />
+      <Ikona emri={ikona} madhesia={18} ngjyra={ngjyra} />
       <Text style={[styles.veprimiTeksti, { color: ngjyra }]}>{teksti}</Text>
     </Pressable>
   );
@@ -685,39 +687,53 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       fontWeight: "700",
     },
     vleresuar: {
+      alignSelf: "center",
       height: 36,
       justifyContent: "center",
       paddingHorizontal: 4,
     },
     veprimiITheksuar: {
       borderColor: ngjyrat.ari,
-      backgroundColor: ngjyrat.ariIErret,
+      backgroundColor: ngjyrat.ari,
+    },
+    veprimiIRrezikut: {
+      flexBasis: "100%",
+      borderColor: ngjyrat.rrezikKufiri,
+      backgroundColor: ngjyrat.rrezikSfond,
     },
     veprimet: {
       flexDirection: "row",
-      alignItems: "center",
+      alignItems: "stretch",
       flexWrap: "wrap",
       gap: hapesira.sm,
     },
     veprimi: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 6,
-      height: 36,
-      paddingHorizontal: 12,
-      borderRadius: rrezja.plote,
+      justifyContent: "center",
+      // Gjerësia sipas tekstit, që të mos thyhet në telefona të ngushtë; bashkë mbushin rreshtin.
+      flexGrow: 1,
+      gap: 8,
+      minHeight: 50,
+      paddingHorizontal: 10,
+      paddingVertical: 8,
+      borderRadius: rrezja.md,
+      borderCurve: "continuous",
       borderWidth: 1,
       borderColor: ngjyrat.kufiri,
-    },
-    shtypur: {
       backgroundColor: ngjyrat.siperfaqja2,
     },
+    shtypur: {
+      opacity: 0.75,
+    },
     veprimiTeksti: {
-      fontSize: 13,
-      fontWeight: "700",
+      ...shkronjat.etiketeBold,
+      flexShrink: 1,
+      fontSize: 15,
+      textAlign: "center",
     },
     afati: {
-      flex: 1,
+      flexBasis: "100%",
       color: ngjyrat.tekstiZbehte,
       fontSize: 13,
     },
