@@ -32,7 +32,10 @@ import LogoStudio from "../../../components/LogoStudio";
 import RezervimetNePritje from "../../../components/RezervimetNePritje";
 import TerminiIRadhes from "../../../components/TerminiIRadhes";
 import Yjet from "../../../components/Yjet";
+import FletaPasAnulimit from "../../../components/FletaPasAnulimit";
 import Ngarkimi from "../../../components/Ngarkimi";
+import SkeletiITermineve from "../../../components/SkeletiITermineve";
+import { useEshteOnline } from "../../../lib/lidhja";
 import Animated from "react-native-reanimated";
 import { useStilet, useTema } from "../../../context/TemaContext";
 import { formatoDaten, formatoDatenNeFjali } from "../../../lib/datat";
@@ -54,6 +57,8 @@ export default function TerminetEMia() {
   const pritja = useListaImeEPritjes();
   const hapet = useHapjaEPare([terminet], [pritja]);
   const anulo = useAnuloTerminin();
+  const online = useEshteOnline();
+  const [iAnuluar, setIAnuluar] = useState<TerminiIKlientit | null>(null);
   const [skeda, setSkeda] = useState<Skeda>("teArdhshme");
   const [perTeAnuluar, setPerTeAnuluar] = useState<TerminiIKlientit | null>(
     null,
@@ -75,6 +80,26 @@ export default function TerminetEMia() {
   }, [terminet.data, tani]);
 
   const lista = skeda === "teArdhshme" ? teArdhshme : teKaluara;
+  const dukeNgarkuar = hapet || terminet.isPending;
+
+  const skedat = (
+    <View style={styles.skedat}>
+      {(["teArdhshme", "teKaluara"] as const).map((s) => (
+        <Pressable
+          key={s}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: skeda === s }}
+          onPress={() => setSkeda(s)}
+          style={[styles.skeda, skeda === s && styles.skedaAktive]}
+        >
+          <Text style={[styles.skedaTeksti, skeda === s && styles.skedaTekstiAktiv]}>
+            {t(`terminetEMia.${s}`)}
+            {s === "teArdhshme" && !dukeNgarkuar && teArdhshme.length > 0 ? ` · ${teArdhshme.length}` : ""}
+          </Text>
+        </Pressable>
+      ))}
+    </View>
+  );
 
   return (
     <View style={styles.container}>
@@ -94,35 +119,13 @@ export default function TerminetEMia() {
           />
         }
         ListHeaderComponent={
-          hapet ? undefined : <>
+          hapet ? skedat : <>
             <RezervimetNePritje style={styles.siIshte} />
             {skeda === "teArdhshme" && teArdhshme[0] ? (
               <TerminiIRadhes termini={teArdhshme[0]} />
             ) : null}
             <KartaSiIshte terminet={terminet.data} style={styles.siIshte} />
-            <View style={styles.skedat}>
-              {(["teArdhshme", "teKaluara"] as const).map((s) => (
-                <Pressable
-                  key={s}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: skeda === s }}
-                  onPress={() => setSkeda(s)}
-                  style={[styles.skeda, skeda === s && styles.skedaAktive]}
-                >
-                  <Text
-                    style={[
-                      styles.skedaTeksti,
-                      skeda === s && styles.skedaTekstiAktiv,
-                    ]}
-                  >
-                    {t(`terminetEMia.${s}`)}
-                    {s === "teArdhshme" && teArdhshme.length > 0
-                      ? ` · ${teArdhshme.length}`
-                      : ""}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
+            {skedat}
 
             {anulo.isError && (
               <GabimiIFormes
@@ -142,8 +145,17 @@ export default function TerminetEMia() {
           </Animated.View>
         )}
         ListEmptyComponent={
-          hapet || terminet.isPending ? (
-            <Ngarkimi style={styles.ngarkimi} />
+          dukeNgarkuar ? (
+            online ? (
+              <>
+                {terminet.failureCount > 0 ? (
+                  <Text style={styles.poProvohet}>{t("offline.poProvohet")}</Text>
+                ) : null}
+                <SkeletiITermineve />
+              </>
+            ) : (
+              <Ngarkimi style={styles.ngarkimi} />
+            )
           ) : terminet.isError ? (
             <View style={styles.bosh}>
               <Ikona
@@ -209,12 +221,34 @@ export default function TerminetEMia() {
           rrezik
           onAnulo={() => setPerTeAnuluar(null)}
           onKonfirmo={() => {
-            const id = perTeAnuluar.id;
+            const termini = perTeAnuluar;
             setPerTeAnuluar(null);
-            anulo.mutate(id);
+            anulo.mutate(termini.id, {
+              // iOS s'hap një dritare derisa e mëparshmja po mbyllet.
+              onSuccess: () => setTimeout(() => setIAnuluar(termini), 400),
+            });
           }}
         />
       )}
+
+      {iAnuluar ? (
+        <FletaPasAnulimit
+          terminiId={iAnuluar.id}
+          onMbyll={() => setIAnuluar(null)}
+          onRezervo={() => {
+            const termini = iAnuluar;
+            setIAnuluar(null);
+            router.push({
+              pathname: "/rezervo/berberi/[id]",
+              params: {
+                id: termini.berberi_id,
+                emri: termini.berberi_emri,
+                sherbimet: (termini.sherbimet_idte ?? [termini.sherbimi_id]).join(","),
+              },
+            });
+          }}
+        />
+      ) : null}
     </View>
   );
 }
@@ -575,6 +609,13 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     lista: {
       padding: hapesira.xl,
       paddingTop: hapesira.sm,
+    },
+    poProvohet: {
+      color: ngjyrat.tekstiDyte,
+      fontSize: 14,
+      lineHeight: 20,
+      textAlign: "center",
+      marginBottom: hapesira.md,
     },
     ngarkimi: {
       marginTop: hapesira.xxl,
