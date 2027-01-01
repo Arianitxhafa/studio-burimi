@@ -40,11 +40,14 @@ export default function ProfiliIBerberit() {
     id,
     emri: emriNgaLista,
     sherbimet: teMeparshmet = "",
+    stili,
   } = useLocalSearchParams<{
     id: string;
     emri?: string;
     // Nga "Rezervo përsëri": shërbimet e vizitës së kaluar vijnë të zgjedhura.
     sherbimet?: string;
+    // Nga Asistenti (shih lib/stiliNgaAsistenti).
+    stili?: string;
   }>();
   const stafi = useStafi(STUDIO_ID);
   const sherbimet = useSherbimet(STUDIO_ID);
@@ -203,6 +206,7 @@ export default function ProfiliIBerberit() {
                 berberiId: id,
                 emri,
                 sherbimet: teZgjedhurat.map((s) => s.id).join(","),
+                ...(stili ? { stili } : {}),
               },
             })
           }

@@ -22,12 +22,14 @@ import {
 } from "../../api/rezervimi";
 import { hiqTeRefuzuarat, ruajNePritje, useRezervimetNePritje } from "../../api/rezervimetNePritje";
 import { useSherbimet } from "../../api/sherbimet";
+import { useDergoStilin } from "../../api/stili";
 import { mesazhiIGabimitTeRezervimit, useTerminetEMia } from "../../api/terminet";
 import Butoni from "../../components/Butoni";
 import EkraniINgarkimit from "../../components/EkraniINgarkimit";
 import Ikona, { ikonat } from "../../components/Ikona";
 import { GabimiIFormes } from "../../components/KornizaAuth";
 import KalendariIMuajit from "../../components/KalendariIMuajit";
+import KonfirmimiMeStil from "../../components/KonfirmimiMeStil";
 import ShiritiIBerberit from "../../components/ShiritiIBerberit";
 import Ngarkimi from "../../components/Ngarkimi";
 import { useAuth } from "../../context/AuthContext";
@@ -37,6 +39,7 @@ import { formatoCmimin, formatoKohezgjatjen } from "../../lib/formatimi";
 import { eshteOnline, kontrolloLidhjen, useEshteOnline } from "../../lib/lidhja";
 import { prekja } from "../../lib/prekja";
 import { eshteRefuzim, eshteVone, KALOI, nePritjeNeDite } from "../../lib/radhaERezervimeve";
+import { stiliIMbajtur } from "../../lib/stiliNgaAsistenti";
 import { STUDIO_ID } from "../../lib/studio";
 import { rezervimiNeDite } from "../../lib/vizitat";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../../theme";
@@ -58,6 +61,7 @@ export default function OrariIRezervimit() {
     sherbimet: sherbimetParam = "",
     data: dataParam,
     ora: oraParam,
+    stili: stiliParam,
   } = useLocalSearchParams<{
     berberiId: string;
     emri?: string;
@@ -65,6 +69,8 @@ export default function OrariIRezervimit() {
     // Nga asistenti: dita dhe ora e gjetur zgjidhen vetë, nëse janë ende të lira.
     data?: string;
     ora?: string;
+    // Stili i zgjedhur te Asistenti (shih lib/stiliNgaAsistenti).
+    stili?: string;
   }>();
   const idteESherbimeve = useMemo(
     () => sherbimetParam.split(",").filter(Boolean),
@@ -129,6 +135,14 @@ export default function OrariIRezervimit() {
   const [poRuhet, setPoRuhet] = useState(false);
   const [gabimRuajtja, setGabimRuajtja] = useState(false);
   const [kalendari, setKalendari] = useState(false);
+  // Kur rezervimi nisi nga Asistenti, para dërgimit del çka i shkon berberit.
+  const [konfirmimi, setKonfirmimi] = useState(false);
+  const [stiliUHoq, setStiliUHoq] = useState(false);
+  const [dergoFoton, setDergoFoton] = useState(false);
+  const stiliNgaAsistenti = stiliIMbajtur(stiliParam);
+  const stili = stiliUHoq ? null : stiliNgaAsistenti;
+  const stiliPerBerberin = stili ? { ...stili, fotoUri: dergoFoton ? stili.fotoUri : null } : null;
+  const dergimiIStilit = useDergoStilin();
   const dataEFundit = shtoDite(sot, DITE_PERPARA);
   // Lidhja u kthye ndërsa ekrani i ruajtjes ishte i hapur: tregohet si përfundoi dërgimi.
   if (uRuajt && !nePritje) {
@@ -158,6 +172,7 @@ export default function OrariIRezervimit() {
         ora: zgjedhja.ora,
         fillonMe: zgjedhja.fillon_me,
         cmimiCenta: totali,
+        stili: stiliPerBerberin,
       });
       prekja.sukses();
       rezervo.reset();
@@ -189,8 +204,11 @@ export default function OrariIRezervimit() {
         shenime: null,
       },
       {
-        onSuccess: () => {
+        onSuccess: (terminiId) => {
           prekja.sukses();
+          if (stiliPerBerberin && perdoruesiId) {
+            dergimiIStilit.mutate({ terminiId, klientiId: perdoruesiId, stili: stiliPerBerberin });
+          }
           setURezervua(true);
           if (perdoruesiId) void hiqTeRefuzuarat(perdoruesiId, data);
         },
@@ -202,7 +220,10 @@ export default function OrariIRezervimit() {
             return;
           }
           prekja.gabim();
-          if (eshteRefuzim(kodi)) setOra(null);
+          if (eshteRefuzim(kodi)) {
+            setOra(null);
+            setKonfirmimi(false);
+          }
         },
       },
     );
@@ -267,6 +288,17 @@ export default function OrariIRezervimit() {
             style={styles.biletaShtylla}
           />
         </Animated.View>
+        {dergimiIStilit.isError ? (
+          <View style={styles.stiliGabim}>
+            <GabimiIFormes mesazhi={t("stili.gabimDergimi")} />
+            <Butoni
+              titulli={t("zbulo.provoPerseri")}
+              varianti="dytesor"
+              ikona={ikonat.kthe}
+              onPress={() => dergimiIStilit.mutate(dergimiIStilit.variables)}
+            />
+          </View>
+        ) : null}
         <Animated.View style={styles.suksesiButonat}>
           <Butoni
             titulli={t("rezervimi.shikoTerminet")}
@@ -459,6 +491,37 @@ export default function OrariIRezervimit() {
         />
       ) : null}
 
+      {konfirmimi && ora ? (
+        <KonfirmimiMeStil
+          koha={`${formatoDaten(data, t)} · ${ora.ora}`}
+          detajet={[
+            teZgjedhurat.map((s) => emriNeGjuhe(s.emri, s.emri_en)).join(" + "),
+            t("terminetEMia.me", { berberi: (emri ?? "").split(" ")[0] }),
+            formatoCmimin(totali),
+          ].join(" · ")}
+          stili={stili}
+          dergoFoton={dergoFoton}
+          onDergoFoton={(po) => {
+            prekja.zgjedhje();
+            setDergoFoton(po);
+          }}
+          onHiqStilin={() => {
+            setStiliUHoq(true);
+            setDergoFoton(false);
+          }}
+          gabimi={
+            gabimRuajtja
+              ? t("radha.gabimRuajtja")
+              : rezervo.isError && (rezervo.error as { code?: string }).code
+                ? mesazhiIGabimitTeRezervimit(rezervo.error, t)
+                : null
+          }
+          ngarkohet={rezervo.isPending || poRuhet}
+          onDergo={() => void konfirmo()}
+          onMbyll={() => setKonfirmimi(false)}
+        />
+      ) : null}
+
       <Animated.View
         style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.md }]}
       >
@@ -479,10 +542,10 @@ export default function OrariIRezervimit() {
           </Animated.Text>
         ) : null}
         <Butoni
-          titulli={ora ? t("rezervimi.konfirmo") : t("rezervimi.zgjidhOren")}
+          titulli={ora ? t(stiliNgaAsistenti ? "konfirmimiMeStil.vazhdo" : "rezervimi.konfirmo") : t("rezervimi.zgjidhOren")}
           joAktiv={!ora || Boolean(oraEZene) || teZgjedhurat.length === 0}
           ngarkohet={rezervo.isPending || poRuhet}
-          onPress={() => void konfirmo()}
+          onPress={() => (stiliNgaAsistenti ? setKonfirmimi(true) : void konfirmo())}
         />
       </Animated.View>
     </View>
@@ -753,6 +816,11 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
       fontSize: 14,
       lineHeight: 20,
       marginTop: hapesira.md,
+    },
+    stiliGabim: {
+      alignSelf: "stretch",
+      gap: hapesira.sm,
+      marginTop: hapesira.lg,
     },
     fundi: {
       position: "absolute",

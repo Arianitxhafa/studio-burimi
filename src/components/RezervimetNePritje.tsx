@@ -9,6 +9,7 @@ import { useStilet, useTema } from "../context/TemaContext";
 import { useEmratNeGjuhe } from "../hooks/useEmratNeGjuhe";
 import { formatoDaten } from "../lib/datat";
 import { formatoCmimin } from "../lib/formatimi";
+import { mbajStilin } from "../lib/stiliNgaAsistenti";
 import { KALOI, type RezervimiNePritje } from "../lib/radhaERezervimeve";
 import { STUDIO_ID } from "../lib/studio";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
@@ -75,7 +76,13 @@ function Karta({ r }: { r: RezervimiNePritje }) {
             onPress={() =>
               router.push({
                 pathname: "/rezervo/orari",
-                params: { berberiId: r.berberiId, emri: r.berberiEmri, sherbimet: r.sherbimet.join(","), data: r.data },
+                params: {
+                  berberiId: r.berberiId,
+                  emri: r.berberiEmri,
+                  sherbimet: r.sherbimet.join(","),
+                  data: r.data,
+                  ...(r.stili ? { stili: mbajStilin(r.stili) } : {}),
+                },
               })
             }
           />

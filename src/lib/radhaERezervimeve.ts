@@ -1,6 +1,8 @@
 // Rezervimi i bërë pa internet pret në telefon derisa ta marrë serveri. Rregullat pa rrjet dhe pa React,
 // që të provohen veç (shih __tests__/radhaERezervimeve.test.ts).
 
+import type { StiliNgaAsistenti } from "./stiliNgaAsistenti";
+
 export type RezervimiNePritje = {
   id: string;
   perdoruesiId: string;
@@ -11,6 +13,8 @@ export type RezervimiNePritje = {
   ora: string;
   fillonMe: string;
   cmimiCenta: number;
+  // Stili nga Asistenti, kur rezervimi nisi aty.
+  stili?: StiliNgaAsistenti | null;
   // null sa pret internetin; ndryshe arsyeja pse serveri nuk e pranoi (TT001 ...) ose KALOI.
   refuzimi: string | null;
 };

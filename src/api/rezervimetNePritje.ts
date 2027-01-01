@@ -15,6 +15,7 @@ import {
 import { supabase } from "../lib/supabase";
 import type { TerminiIKlientit } from "../lib/tipet";
 import { dergoKonfirmimin } from "./konfirmimet";
+import { dergoStilin } from "./stili";
 
 // Rezervimet e bëra pa internet: ruhen në telefon dhe dërgohen vetë kur kthehet lidhja. Derisa t'i marrë
 // serveri nuk janë termine, ndaj shfaqen veç si "Pret internetin".
@@ -128,6 +129,8 @@ async function dergoRadhen(klienti: QueryClient, perdoruesiId: string, perfundim
       if (data.session?.user.id !== perdoruesiId) return;
       const { id, refuzimi } = await dergo(r);
       if (id) {
+        // Rezervimi vlen edhe kur stili s'u dërgua dot.
+        if (r.stili) await dergoStilin(id, perdoruesiId, r.stili).catch(() => {});
         dergoKonfirmimin("termin", id);
         dergoNjoftimin("kerkese", id);
         await hiqNgaRadha(r.id);

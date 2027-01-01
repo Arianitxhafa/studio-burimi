@@ -23,11 +23,14 @@ type Props = {
   meKartenEStudios?: boolean;
   // Te tab-i lista fillon nën shiritin e statusit; si ekran me header, jo.
   nenStatusBar?: boolean;
+  // Nga Asistenti (shih lib/stiliNgaAsistenti).
+  stili?: string;
+  sherbimet?: string;
 };
 
 // Hapi i parë i rezervimit: zgjedhja e berberit. Sipër, karta e Studios çon te faqja e plotë
 // (shërbimet, orari, vlerësimet).
-export default function ListaEBerbereve({ meKartenEStudios = true, nenStatusBar = true }: Props) {
+export default function ListaEBerbereve({ meKartenEStudios = true, nenStatusBar = true, stili, sherbimet }: Props) {
   const { t } = useTranslation();
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
@@ -75,8 +78,8 @@ export default function ListaEBerbereve({ meKartenEStudios = true, nenStatusBar 
         <Text style={styles.bosh}>{t("rezervimi.paBerbere")}</Text>
       ) : (
         <View style={styles.lista}>
-          {berberet.map((b, i) => (
-            <KartaEBerberit key={b.profili_id} berberi={b} vonesa={180 + i * 70} />
+          {berberet.map((b) => (
+            <KartaEBerberit key={b.profili_id} berberi={b} stili={stili} sherbimet={sherbimet} />
           ))}
         </View>
       )}
@@ -84,7 +87,15 @@ export default function ListaEBerbereve({ meKartenEStudios = true, nenStatusBar 
   );
 }
 
-function KartaEBerberit({ berberi, vonesa }: { berberi: AnetariIStafit; vonesa: number }) {
+function KartaEBerberit({
+  berberi,
+  stili,
+  sherbimet,
+}: {
+  berberi: AnetariIStafit;
+  stili?: string;
+  sherbimet?: string;
+}) {
   const { ngjyrat } = useTema();
   const styles = useStilet(krijoStilet);
   const shtypja = useShtypja(0.97);
@@ -98,7 +109,15 @@ function KartaEBerberit({ berberi, vonesa }: { berberi: AnetariIStafit; vonesa: 
           onPressOut={shtypja.onPressOut}
           onPress={() => {
             prekja.lehte();
-            router.push({ pathname: "/rezervo/berberi/[id]", params: { id: berberi.profili_id, emri: berberi.emri } });
+            router.push({
+              pathname: "/rezervo/berberi/[id]",
+              params: {
+                id: berberi.profili_id,
+                emri: berberi.emri,
+                ...(stili ? { stili } : {}),
+                ...(sherbimet ? { sherbimet } : {}),
+              },
+            });
           }}
           style={styles.karta}
         >

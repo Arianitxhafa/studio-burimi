@@ -19,6 +19,7 @@ import {
   useRezervoMeFjale,
   type FotojaPerAsistentin,
   type OraEGjetur,
+  type StiliIRekomanduar,
 } from "../api/asistenti";
 import { useSherbimet } from "../api/sherbimet";
 import { useStafi } from "../api/stafi";
@@ -32,6 +33,7 @@ import { formatoDaten } from "../lib/datat";
 import { formatoCmiminESherbimit } from "../lib/formatimi";
 import { eshteOnline } from "../lib/lidhja";
 import { prekja } from "../lib/prekja";
+import { mbajStilin } from "../lib/stiliNgaAsistenti";
 import { STUDIO_ID } from "../lib/studio";
 import { hapesira, rrezja, shkronjat, type Ngjyrat } from "../theme";
 import { useEmratNeGjuhe } from "../hooks/useEmratNeGjuhe";
@@ -101,6 +103,18 @@ export default function Asistenti() {
         sherbimet: o.sherbimi.id,
         data: o.data,
         ora: o.ora,
+      },
+    });
+  }
+
+  // Stili i zgjedhur shkon bashkë me rezervimin deri te berberi; shërbimi i sugjeruar del i zgjedhur.
+  function rezervoStilin(s: StiliIRekomanduar) {
+    prekja.zgjedhje();
+    router.push({
+      pathname: "/rezervo/berberet",
+      params: {
+        stili: mbajStilin({ emri: s.emri, kerkesa: s.si_ta_kerkosh || null, fotoUri: foto?.uri ?? null }),
+        ...(sherbimet.some((x) => x.id === s.sherbimi_id) ? { sherbimet: s.sherbimi_id } : {}),
       },
     });
   }
@@ -302,15 +316,16 @@ export default function Asistenti() {
                   </Text>
                 </Text>
                 <Text style={styles.shenim}>{stili.data.pershkrimi}</Text>
-                {stili.data.stilet.map((s) => (
-                  <View key={s.emri} style={styles.stili}>
+                {stili.data.stilet.map((s, i) => (
+                  <View key={s.emri} style={[styles.stili, i === 0 && styles.stiliIPare]}>
                     <Text style={styles.oraTitulli}>{s.emri}</Text>
                     <Text style={styles.oraDetaje}>{s.pse}</Text>
                     <Text style={styles.siTaKerkosh}>“{s.si_ta_kerkosh}”</Text>
                     <Butoni
                       titulli={t("asistenti.rezervoKete")}
-                      varianti="dytesor"
-                      onPress={() => router.push("/rezervo/berberet")}
+                      varianti={i === 0 ? "kryesor" : "dytesor"}
+                      ikona={ikonat.gershere}
+                      onPress={() => rezervoStilin(s)}
                     />
                   </View>
                 ))}
@@ -459,6 +474,9 @@ const krijoStilet = (ngjyrat: Ngjyrat) =>
     },
     ngarkimi: {
       marginVertical: hapesira.md,
+    },
+    stiliIPare: {
+      borderColor: ngjyrat.ari,
     },
     stili: {
       gap: 4,
