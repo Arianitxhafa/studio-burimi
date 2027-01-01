@@ -3,30 +3,30 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import Animated, { useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue } from "react-native-reanimated";
+import Animated, { useAnimatedReaction, useAnimatedScrollHandler, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import Butoni from "../components/Butoni";
-import { ButoniKthehu } from "../components/ButoniKthehu";
-import ShiritiIBerberit from "../components/ShiritiIBerberit";
+import Ikona, { ikonat } from "../components/Ikona";
+import { KartaEAsistentit, KartaERezervimit, KartaETerminitTend } from "../components/KartatEHyrjes";
 import { OraMbiFoto } from "../components/ZonaEOres";
 import { usePreferencat } from "../context/PreferencatContext";
-import { useStilet } from "../context/TemaContext";
 import { useKthimiNeAndroid } from "../lib/kthimiNeAndroid";
-import { FOTOT_E_STUDIOS } from "../lib/studio";
-import { hapesira, shkronjat, type Ngjyrat } from "../theme";
+import { FOTO_E_LOKALIT, FOTOT_E_STUDIOS } from "../lib/studio";
+import { hapesira, ngjyratCelta, shkronjat } from "../theme";
+
+const SFONDI = "#0E0E0E";
 
 const faqet = [
-  { foto: FOTOT_E_STUDIOS[0], titulli: "onboarding.titulli1", teksti: "onboarding.teksti1" },
-  { foto: FOTOT_E_STUDIOS[2], titulli: "onboarding.titulli2", teksti: "onboarding.teksti2" },
-  { foto: FOTOT_E_STUDIOS[3], titulli: "onboarding.titulli3", teksti: "onboarding.teksti3" },
+  { lloji: "stili", foto: FOTOT_E_STUDIOS[4], titulli: "onboarding.titulli1", teksti: "onboarding.teksti1" },
+  { lloji: "rezervimi", foto: FOTO_E_LOKALIT, titulli: "onboarding.titulli2", teksti: "onboarding.teksti2" },
+  { lloji: "termini", foto: FOTO_E_LOKALIT, titulli: "onboarding.titulli3", teksti: "onboarding.teksti3" },
 ] as const;
 
-// Hyrja e parë në aplikacion: tri faqe me punimet e Studios në gjithë ekranin. Fotot lëvizin më
-// ngadalë se teksti (paralaks), teksti shfaqet dhe zbehet me rrëshqitjen, logoja qëndron sipër.
+// Hyrja e parë në aplikacion: stili me AI, rezervimi dhe termini. Çdo faqe tregon pjesën e
+// aplikacionit për të cilën flet teksti i saj.
 export default function Onboarding() {
   const { t } = useTranslation();
-  const styles = useStilet(krijoStilet);
   const insets = useSafeAreaInsets();
   const { width: gjeresia } = useWindowDimensions();
   const { perfundoOnboarding } = usePreferencat();
@@ -46,47 +46,19 @@ export default function Onboarding() {
     },
   );
 
-  function kthehu() {
-    setFaqja(faqja - 1);
-    scrollRef.current?.scrollTo({ x: gjeresia * (faqja - 1), animated: true });
+  function shkoTe(tjetra: number) {
+    setFaqja(tjetra);
+    scrollRef.current?.scrollTo({ x: gjeresia * tjetra, animated: true });
   }
 
+  const kthehu = () => shkoTe(faqja - 1);
   useKthimiNeAndroid(faqja > 0 ? kthehu : undefined);
 
   const eFundit = faqja === faqet.length - 1;
 
-  function tjetra() {
-    if (eFundit) {
-      perfundoOnboarding();
-      return;
-    }
-    setFaqja(faqja + 1);
-    scrollRef.current?.scrollTo({ x: gjeresia * (faqja + 1), animated: true });
-  }
-
   return (
     <View style={styles.container}>
       <OraMbiFoto />
-      {/* Fotot, një shtresë për çdo faqe, lëvizin me gjysmën e shpejtësisë. */}
-      {faqet.map((f, i) => (
-        <Sfondi key={f.titulli} foto={f.foto} indeksi={i} gjeresia={gjeresia} pozicioni={pozicioni} />
-      ))}
-      <LinearGradient
-        colors={["rgba(10,10,10,0.7)", "rgba(10,10,10,0)", "rgba(10,10,10,0.55)", "#0A0A0A"]}
-        locations={[0, 0.28, 0.58, 0.86]}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
-
-      <View style={[styles.koka, { paddingTop: insets.top + hapesira.sm }]}>
-        {faqja > 0 ? <ButoniKthehu mbiFoto onPress={kthehu} /> : <View />}
-        {!eFundit && (
-          <Pressable accessibilityRole="button" onPress={perfundoOnboarding} hitSlop={12} style={styles.kaloButoni}>
-            <Text style={styles.kalo}>{t("onboarding.kalo")}</Text>
-          </Pressable>
-        )}
-      </View>
-
       <Animated.ScrollView
         bounces={false}
         overScrollMode="never"
@@ -98,150 +70,189 @@ export default function Onboarding() {
         scrollEventThrottle={16}
         style={styles.faqet}
       >
-        {faqet.map((f, i) => (
-          <Faqja
-            key={f.titulli}
-            titulli={t(f.titulli)}
-            teksti={t(f.teksti)}
-            indeksi={i}
-            gjeresia={gjeresia}
-            pozicioni={pozicioni}
-          />
+        {faqet.map((f) => (
+          <Faqja key={f.lloji} faqja={f} gjeresia={gjeresia} />
         ))}
       </Animated.ScrollView>
 
+      <View style={[styles.koka, { top: insets.top + hapesira.sm }]} pointerEvents="box-none">
+        {faqja > 0 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("harta.kthehu")}
+            onPress={kthehu}
+            hitSlop={8}
+            style={({ pressed }) => [styles.kthehu, pressed && styles.shtypur]}
+          >
+            <Ikona emri={ikonat.majtas} madhesia={22} ngjyra="#FFFFFF" />
+          </Pressable>
+        ) : (
+          <View />
+        )}
+        {eFundit ? null : (
+          <Pressable
+            accessibilityRole="button"
+            onPress={perfundoOnboarding}
+            hitSlop={8}
+            style={({ pressed }) => [styles.kaloButoni, pressed && styles.shtypur]}
+          >
+            <Text style={styles.kalo}>{t("onboarding.kalo")}</Text>
+          </Pressable>
+        )}
+      </View>
+
       <View style={[styles.fundi, { paddingBottom: insets.bottom + hapesira.lg }]}>
-        <View style={styles.rreshtiIPikave}>
-          <View style={styles.pikat}>
-            {faqet.map((f, i) => (
-              <Pika key={f.titulli} indeksi={i} gjeresia={gjeresia} pozicioni={pozicioni} />
-            ))}
-          </View>
-          <ShiritiIBerberit gjeresia={72} lartesia={8} />
+        <View style={styles.pikat}>
+          {faqet.map((f, i) => (
+            <View key={f.lloji} style={[styles.pika, i === faqja && styles.pikaAktive]} />
+          ))}
         </View>
-        <Animated.View>
-          <Butoni titulli={t(eFundit ? "onboarding.fillo" : "onboarding.tjetra")} onPress={tjetra} />
-        </Animated.View>
+        <Butoni
+          titulli={t(eFundit ? "onboarding.fillo" : "onboarding.tjetra")}
+          onPress={eFundit ? perfundoOnboarding : () => shkoTe(faqja + 1)}
+          style={styles.butoni}
+        />
       </View>
     </View>
   );
 }
 
-type Faqe = {
-  indeksi: number;
-  gjeresia: number;
-  pozicioni: SharedValue<number>;
-};
-
-function Sfondi({ foto, indeksi, gjeresia, pozicioni }: Faqe & { foto: number }) {
-  // Fotoja e faqes shfaqet e plotë, pa zbehje apo zmadhim gjatë rrëshqitjes.
-  const stili = useAnimatedStyle(() => ({
-    opacity: Math.abs(pozicioni.get() / gjeresia - indeksi) < 0.5 ? 1 : 0,
-  }));
-  return (
-    <Animated.View style={[StyleSheet.absoluteFill, stili]} pointerEvents="none">
-      <Image source={foto} style={StyleSheet.absoluteFill} contentFit="cover" />
-    </Animated.View>
-  );
-}
-
-function Faqja({ titulli, teksti, indeksi, gjeresia }: Faqe & { titulli: string; teksti: string }) {
-  const styles = useStilet(krijoStilet);
+function Faqja({ faqja, gjeresia }: { faqja: (typeof faqet)[number]; gjeresia: number }) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const { height, fontScale } = useWindowDimensions();
+  const lartesia = (height - insets.top - insets.bottom) / Math.max(1, fontScale);
+  const eStilit = faqja.lloji === "stili";
 
   return (
     <View style={[styles.faqja, { width: gjeresia }]}>
-      <View>
-        <Text style={styles.numri}>0{indeksi + 1}</Text>
-        <Text style={styles.titulli}>{titulli}</Text>
-        <Text style={styles.teksti}>{teksti}</Text>
+      <View style={[styles.figura, { paddingTop: insets.top + 64 }, eStilit && styles.figuraEStilit]}>
+        <View style={StyleSheet.absoluteFill}>
+          <Image
+            source={faqja.foto}
+            style={[StyleSheet.absoluteFill, !eStilit && styles.fotoEZbehur]}
+            contentFit="cover"
+            contentPosition={eStilit ? { top: 0, right: 0 } : "center"}
+          />
+          <LinearGradient
+            colors={["rgba(14,14,14,0.6)", "rgba(14,14,14,0)", "rgba(14,14,14,0.1)", SFONDI]}
+            locations={[0, 0.24, 0.6, 1]}
+            style={StyleSheet.absoluteFill}
+          />
+        </View>
+        {eStilit ? <KartaEAsistentit /> : null}
+        {faqja.lloji === "rezervimi" ? <KartaERezervimit eShkurter={lartesia < 720} /> : null}
+        {faqja.lloji === "termini" ? <KartaETerminitTend njoftimet={lartesia < 600 ? 0 : lartesia < 720 ? 1 : 2} /> : null}
+      </View>
+      <View style={styles.shkrimi}>
+        <Text style={styles.titulli} maxFontSizeMultiplier={1.3}>
+          {t(faqja.titulli)}
+        </Text>
+        <Text style={styles.teksti} maxFontSizeMultiplier={1.4}>
+          {t(faqja.teksti)}
+        </Text>
       </View>
     </View>
   );
 }
 
-function Pika({ indeksi, gjeresia, pozicioni }: Faqe) {
-  const styles = useStilet(krijoStilet);
-  const stili = useAnimatedStyle(() => {
-    const aktive = Math.round(pozicioni.get() / gjeresia) === indeksi;
-    return { width: aktive ? 30 : 8, opacity: aktive ? 1 : 0.35 };
-  });
-  return <Animated.View style={[styles.pika, stili]} />;
-}
-
-// Onboarding-u është gjithmonë i errët, si fotot, edhe në modin e çelët.
-const krijoStilet = (_ngjyrat: Ngjyrat) =>
-  StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: "#0A0A0A",
-    },
-    // Vetëm butoni "Kalo", djathtas; lartësia mbetet e njëjtë edhe kur ai fshihet në faqen e fundit.
-    koka: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      minHeight: 44,
-      paddingLeft: hapesira.md,
-      paddingRight: hapesira.xl,
-    },
-    kaloButoni: {
-      paddingHorizontal: 14,
-      paddingVertical: 8,
-      borderRadius: 999,
-      backgroundColor: "#262626",
-    },
-    kalo: {
-      color: "#FFFFFF",
-      fontSize: 15,
-      fontWeight: "700",
-    },
-    faqet: {
-      flex: 1,
-    },
-    faqja: {
-      flex: 1,
-      justifyContent: "flex-end",
-      paddingHorizontal: hapesira.xl,
-      paddingBottom: hapesira.xl,
-    },
-    numri: {
-      ...shkronjat.etiketeBold,
-      color: "#FFFFFF",
-      fontSize: 14,
-      letterSpacing: 2,
-      marginBottom: hapesira.sm,
-    },
-    titulli: {
-      ...shkronjat.titull,
-      color: "#FFFFFF",
-      fontSize: 44,
-      lineHeight: 48,
-      letterSpacing: -1.2,
-      fontWeight: "800",
-    },
-    teksti: {
-      color: "rgba(255,255,255,0.78)",
-      fontSize: 18,
-      lineHeight: 26,
-      marginTop: hapesira.md,
-      maxWidth: 420,
-    },
-    fundi: {
-      paddingHorizontal: hapesira.xl,
-      gap: hapesira.lg,
-    },
-    rreshtiIPikave: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-    },
-    pikat: {
-      flexDirection: "row",
-      gap: 6,
-    },
-    pika: {
-      height: 8,
-      borderRadius: 4,
-      backgroundColor: "#FFFFFF",
-    },
-  });
+// Hyrja është gjithmonë e errët, si fotot, edhe në temën e çelët.
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: SFONDI,
+  },
+  koka: {
+    position: "absolute",
+    left: hapesira.lg,
+    right: hapesira.lg,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    minHeight: 44,
+  },
+  kthehu: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(14,14,14,0.72)",
+  },
+  kaloButoni: {
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: 16,
+    borderRadius: 22,
+    backgroundColor: "rgba(14,14,14,0.72)",
+  },
+  kalo: {
+    ...shkronjat.etiketeBold,
+    color: "#FFFFFF",
+    fontSize: 15,
+  },
+  shtypur: {
+    opacity: 0.7,
+  },
+  faqet: {
+    flex: 1,
+  },
+  faqja: {
+    flex: 1,
+  },
+  figura: {
+    flex: 1,
+    justifyContent: "center",
+    paddingHorizontal: hapesira.xl,
+    overflow: "hidden",
+  },
+  figuraEStilit: {
+    justifyContent: "flex-end",
+    paddingBottom: hapesira.xl,
+  },
+  fotoEZbehur: {
+    opacity: 0.36,
+  },
+  shkrimi: {
+    paddingHorizontal: hapesira.xl,
+    paddingTop: hapesira.lg,
+    paddingBottom: hapesira.xl,
+  },
+  titulli: {
+    ...shkronjat.titullBold,
+    color: "#FFFFFF",
+    fontSize: 30,
+    lineHeight: 36,
+    letterSpacing: -0.4,
+  },
+  teksti: {
+    color: "#CFCCC6",
+    fontSize: 17,
+    lineHeight: 25,
+    marginTop: hapesira.sm,
+    maxWidth: 420,
+  },
+  fundi: {
+    paddingHorizontal: hapesira.xl,
+    gap: hapesira.xl,
+  },
+  pikat: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 6,
+  },
+  pika: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "rgba(255,255,255,0.35)",
+  },
+  pikaAktive: {
+    width: 26,
+    backgroundColor: "#FFFFFF",
+  },
+  butoni: {
+    backgroundColor: ngjyratCelta.ari,
+    borderColor: ngjyratCelta.ari,
+  },
+});
